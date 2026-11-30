@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抽寶箱成效優化 規格書 V1.0 草稿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F7F6; --surface:#FFFFFF; --surface-2:#F4F4F3;
+    --ink:#1A1A1A; --ink-soft:#434343; --ink-faint:#7A7A7A;
+    --line:#E4E4E2; --line-strong:#D6D6D6;
+    --accent:#E92B0D; --accent-ink:#B8220A; --accent-soft:#FDECE8;
+    --warn:#B42318; --warn-soft:#FBEAE8;
+    --good:#1F7A4D; --good-soft:#E3F2EA;
+    --info:#2F5FB3; --info-soft:#E8EEF8;
+    --shadow: rgba(20,20,20,0.06);
+    --rail-w: 240px; --head-h: 92px;
+    --red-badge:#E5484D;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#111112; --surface:#18181A; --surface-2:#1F1F22;
+      --ink:#F2F2F2; --ink-soft:#BDBDBD; --ink-faint:#8A8A8A;
+      --line:rgba(255,255,255,0.09); --line-strong:rgba(255,255,255,0.18);
+      --accent:#FF5A3C; --accent-ink:#FF8A70; --accent-soft:rgba(255,90,60,0.14);
+      --warn:#FF7A6B; --warn-soft:rgba(255,122,107,0.13);
+      --good:#5CC48E; --good-soft:rgba(92,196,142,0.13);
+      --info:#7FA8EE; --info-soft:rgba(127,168,238,0.13);
+      --shadow: rgba(0,0,0,0.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#111112; --surface:#18181A; --surface-2:#1F1F22;
+    --ink:#F2F2F2; --ink-soft:#BDBDBD; --ink-faint:#8A8A8A;
+    --line:rgba(255,255,255,0.09); --line-strong:rgba(255,255,255,0.18);
+    --accent:#FF5A3C; --accent-ink:#FF8A70; --accent-soft:rgba(255,90,60,0.14);
+    --warn:#FF7A6B; --warn-soft:rgba(255,122,107,0.13);
+    --good:#5CC48E; --good-soft:rgba(92,196,142,0.13);
+    --info:#7FA8EE; --info-soft:rgba(127,168,238,0.13);
+    --shadow: rgba(0,0,0,0.4);
+  }
+  /* 舊版內文殘留的 inline 變數 → 對應新色票 */
+  :root{
+    --gold:var(--accent); --gold-light:var(--accent-ink); --gold-dim:var(--ink-faint);
+    --border:var(--line); --border-bright:var(--line-strong);
+    --text-primary:var(--ink); --text-secondary:var(--ink-soft); --text-dim:var(--ink-faint);
+    --dark:var(--bg); --dark-2:var(--surface-2); --dark-3:var(--surface-2); --dark-4:var(--surface-2); --dark-5:var(--line);
+    --red:var(--warn); --green:var(--good); --blue:var(--info); --teal:var(--good); --purple:#7C5CC4; --orange:#C2620A;
+    --red-line-strong:var(--warn); --red-line:var(--warn-soft); --red-fill:var(--warn-soft); --red-fill-faint:var(--warn-soft);
+    --green-line:var(--good-soft); --green-line-strong:var(--good); --green-fill:var(--good-soft); --green-fill-faint:var(--good-soft);
+    --blue-fill:var(--info-soft); --blue-line-strong:var(--info); --purple-fill:var(--info-soft); --purple-line:var(--line-strong);
+    --gold-fill:var(--accent-soft); --gold-fill-faint:var(--accent-soft); --gold-fill-weak:var(--accent-soft);
+    --green-bright:var(--good); --red-bright:var(--warn); --blue-bright:var(--info); --orange-bright:#C2620A; --purple-bright:#7C5CC4; --teal-bright:var(--good);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{ background:var(--bg); }
+  body{ margin:0; color:var(--ink);
+    font-family:'DM Sans','Noto Sans TC', system-ui, sans-serif;
+    font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3,h4{ font-family:'DM Sans','Noto Sans TC',sans-serif; font-weight:700; color:var(--ink); text-wrap:balance; margin:0; }
+  a{ color:var(--accent-ink); text-decoration:none; border-bottom:1px solid var(--line-strong); }
+  a:hover{ color:var(--accent); border-bottom-color:var(--accent); }
+  .mono, code{ font-family:'DM Mono','IBM Plex Mono',monospace; font-size:0.88em; }
+  code{ background:var(--surface-2); border:1px solid var(--line); border-radius:4px; padding:0 4px; color:var(--ink-soft); }
+  img{ max-width:100%; }
+
+  /* ───── header + tabs ───── */
+  .head{ position:sticky; top:0; z-index:30; background:var(--surface); border-bottom:1px solid var(--line); }
+  .topstrip{ display:flex; align-items:center; gap:12px; padding:10px 28px 4px; }
+  .topstrip-name{ font-weight:700; font-size:16px; color:var(--ink); border-bottom:none; }
+  .topstrip-name:hover{ color:var(--accent); }
+  .topstrip-sep{ color:var(--line-strong); }
+  .topstrip-ver{ font-family:'DM Mono',monospace; font-size:12px; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 10px; }
+  .topstrip-date{ margin-left:auto; color:var(--ink-faint); font-size:13px; font-family:'DM Mono',monospace; }
+  .theme-btn{ border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:3px 12px; font-size:12px; cursor:pointer; font-family:inherit; }
+  .tabbar{ display:flex; gap:2px; overflow-x:auto; padding:0 20px; scrollbar-width:none; }
+  .tabbar::-webkit-scrollbar{ display:none; }
+  .tab{ flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; padding:10px 14px 9px; border-bottom:2px solid transparent; color:var(--ink-soft); font-size:14px; white-space:nowrap; }
+  .tab:hover{ color:var(--ink); border-bottom-color:var(--line-strong); }
+  .tab.on{ color:var(--ink); font-weight:700; border-bottom-color:var(--accent); }
+  .tab-home{ color:var(--ink-faint); }
+  body.at-home .tabbar{ display:none; }
+  body.at-home{ --head-h:49px; }
+
+  .page{ display:flex; max-width:1320px; margin:0 auto; }
+  .page[hidden]{ display:none; }
+  .rail{ width:var(--rail-w); flex:0 0 auto; position:sticky; top:var(--head-h); align-self:flex-start; max-height:calc(100vh - var(--head-h)); overflow-y:auto; padding:28px 10px 40px 24px; }
+  .rail a{ display:flex; gap:10px; align-items:baseline; padding:6px 10px; border-radius:8px; border-bottom:none; color:var(--ink-soft); font-size:13.5px; }
+  .rail a:hover{ background:var(--surface-2); color:var(--ink); }
+  .rail a .n{ font-family:'DM Mono',monospace; font-size:11px; color:var(--ink-faint); flex:0 0 26px; }
+  .rail a.lv2{ padding-left:22px; font-size:12.5px; }
+  .main{ flex:1 1 auto; min-width:0; padding:36px 40px 100px; max-width:1040px; }
+  .section{ margin:0 0 72px; scroll-margin-top:calc(var(--head-h) + 16px); }
+  .section-head{ display:flex; align-items:baseline; gap:12px; margin-bottom:6px; padding-top:4px; }
+  .section-num{ font-family:'DM Mono',monospace; color:var(--accent); font-size:14px; font-weight:600; }
+  .section h2{ font-size:24px; }
+  .section-dek{ color:var(--ink-soft); font-size:15px; margin:6px 0 22px; max-width:760px; border-left:3px solid var(--accent); padding-left:12px; }
+  [id]{ scroll-margin-top:calc(var(--head-h) + 16px); }
+  p{ margin:0 0 14px; max-width:780px; }
+  .mini-h{ font-size:16px; color:var(--ink); margin:30px 0 10px; }
+
+  /* ───── landing ───── */
+  .page.landing{ display:block; }
+  .page.landing[hidden]{ display:none; }
+  .lmain{ padding:48px 40px 100px; }
+  .cover{ margin-bottom:40px; max-width:860px; }
+  .cover-tag{ font-family:'DM Mono',monospace; font-size:12px; color:var(--accent-ink); letter-spacing:.06em; text-transform:uppercase; margin-bottom:10px; }
+  .cover h1{ font-size:36px; line-height:1.2; margin-bottom:14px; }
+  .cover-purpose{ font-size:16.5px; color:var(--ink-soft); max-width:760px; margin-bottom:18px; }
+  .meta{ display:flex; flex-wrap:wrap; gap:6px 22px; font-size:13px; color:var(--ink); margin:0 0 12px; }
+  .meta span{ color:var(--ink-faint); margin-right:6px; }
+  .lcards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; align-items:start; }
+  .lcard{ background:var(--surface); border:1px solid var(--line-strong); border-radius:12px; padding:18px 20px 18px; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; }
+  .lcard:hover{ transform:translateY(-2px); box-shadow:0 10px 24px var(--shadow); }
+  .lcard-h{ display:flex; align-items:center; gap:10px; font-size:19px; font-weight:700; color:var(--ink); border-bottom:none; margin-bottom:6px; }
+  .lcard-h .ln{ font-family:'DM Mono',monospace; font-size:16px; color:var(--accent); }
+  .ldesc{ font-size:13px; color:var(--ink-soft); margin:0 0 8px; line-height:1.6; }
+  .lcard ul{ margin:0; padding-left:18px; }
+  .lcard li{ font-size:13.5px; line-height:1.85; color:var(--ink-faint); }
+  .lcard li a{ color:var(--ink-soft); border-bottom:none; }
+  .lcard li a:hover{ color:var(--accent); }
+  .lcard.appendix{ border-style:dashed; }
+
+  /* ───── overview blocks ───── */
+  .objective{ border:1px solid var(--line-strong); border-radius:12px; background:var(--surface); padding:14px 18px; margin:0 0 18px; max-width:820px; }
+  .obj-lbl{ font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.06em; color:var(--accent-ink); margin-bottom:4px; }
+  .obj-text{ font-size:16.5px; color:var(--ink); }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:0 0 22px; max-width:820px; }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:13.5px; color:var(--ink-soft); }
+  .card b{ display:block; color:var(--ink); font-size:14.5px; margin:2px 0 4px; }
+  .card-ic{ font-size:20px; }
+  .sub-head{ font-size:15px; font-weight:700; color:var(--ink); margin:30px 0 10px; display:flex; align-items:center; gap:8px; }
+  .sub-num{ font-family:'DM Mono',monospace; font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:2px 8px; }
+  ol.stories{ list-style:none; padding:0; margin:4px 0 8px; max-width:820px; }
+  ol.stories li{ display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
+  ol.stories .sn{ flex:0 0 24px; height:24px; display:inline-grid; place-items:center; border-radius:50%; background:var(--accent-soft); color:var(--accent-ink); font-family:'DM Mono',monospace; font-size:11px; font-weight:700; margin-top:1px; }
+  .scope{ display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:900px; }
+  .scope > div{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 18px; }
+  .scope h4{ font-size:14.5px; margin-bottom:6px; }
+  .scope ul{ margin:0; padding-left:18px; font-size:14px; color:var(--ink-soft); }
+  .scope li{ margin:4px 0; }
+  @media (max-width:760px){ .scope{ grid-template-columns:1fr; } }
+
+  /* ───── tables ───── */
+  table{ border-collapse:collapse; }
+  .spec-table, .revlog table, .tbl{ width:100%; border-collapse:collapse; font-size:13.5px; margin:10px 0 18px; background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .spec-table th, .revlog th, .tbl th{ text-align:left; font-size:12px; font-weight:600; color:var(--ink-faint); background:var(--surface-2); padding:9px 12px; border-bottom:1px solid var(--line-strong); vertical-align:bottom; }
+  .spec-table td, .revlog td, .tbl td{ padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; color:var(--ink-soft); }
+  .spec-table tr:last-child td, .tbl tr:last-child td{ border-bottom:none; }
+  .spec-table td strong, .tbl td strong{ color:var(--ink); }
+  .dim{ color:var(--ink-soft); }
+  .table-scroll, .tscroll{ overflow-x:auto; margin:10px 0 18px; }
+  .table-scroll .spec-table, .tscroll .spec-table{ margin:0; }
+  .region-td{ display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 4px; border-radius:11px; background:var(--red-badge); color:#fff; font-size:11.5px; font-weight:700; font-family:'DM Mono',monospace; }
+  td.region-td{ display:table-cell; background:none; color:var(--red-badge); text-align:center; }
+  .check{ color:var(--good); font-weight:700; } .cross{ color:var(--warn); font-weight:700; }
+  .ccy-pills{ display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 10px; }
+  .ccy-pill{ font-family:'DM Mono',monospace; font-size:11px; border:1px solid var(--line-strong); border-radius:999px; padding:0 8px; color:var(--ink-soft); background:var(--surface); }
+
+  /* ───── text blocks ───── */
+  .sub-title{ font-size:16px; font-weight:700; color:var(--ink); margin:28px 0 10px; }
+  .body-text{ font-size:14.5px; color:var(--ink-soft); margin:0 0 12px; max-width:860px; }
+  .callout{ border-left:3px solid var(--line-strong); background:var(--surface-2); border-radius:0 10px 10px 0; padding:10px 14px; margin:10px 0 16px; font-size:14px; color:var(--ink-soft); line-height:1.7; max-width:900px; }
+  .callout strong{ color:var(--ink); }
+  .callout.info{ border-left-color:var(--info); background:var(--info-soft); }
+  .callout.warn{ border-left-color:#C2620A; background:#FCF1E4; }
+  .callout.danger{ border-left-color:var(--warn); background:var(--warn-soft); }
+  .callout.success{ border-left-color:var(--good); background:var(--good-soft); }
+  :root[data-theme="dark"] .callout.warn{ background:rgba(194,98,10,0.14); }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .callout.warn{ background:rgba(194,98,10,0.14); } }
+  .hypo-block{ border:1px solid var(--line-strong); border-radius:12px; padding:12px 16px; margin:10px 0 16px; background:var(--surface); }
+  .hypo-label{ font-family:'DM Mono',monospace; font-size:11px; color:var(--accent-ink); letter-spacing:.05em; margin-bottom:4px; }
+  .hypo-text{ font-size:15px; color:var(--ink); }
+  .info-grid-2, .info-grid-3{ display:grid; gap:12px; margin:10px 0 18px; }
+  .info-grid-2{ grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
+  .info-grid-3{ grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+  .info-card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .info-card-icon{ font-size:20px; }
+  .info-card-title{ font-weight:700; color:var(--ink); font-size:14px; margin:2px 0 4px; }
+  .info-card-desc{ font-size:13.5px; color:var(--ink-soft); }
+  .note-src{ font-size:12px; color:var(--ink-faint); margin:-6px 0 14px; }
+
+  /* ───── flows ───── */
+  .flow-wrap{ margin:10px 0 18px; }
+  .flow-v{ display:flex; flex-direction:column; align-items:flex-start; gap:0; }
+  .flow-step{ background:var(--surface); border:1px solid var(--line-strong); border-radius:12px; padding:10px 14px; width:100%; max-width:620px; min-width:0 !important; }
+  .flow-step.highlight{ border-color:var(--accent); }
+  .flow-step.success{ border-color:var(--good); }
+  .flow-step.warn{ border-color:var(--warn); }
+  .flow-step-num{ font-family:'DM Mono',monospace; font-size:11px; color:var(--ink-faint); }
+  .flow-step-title{ font-weight:700; color:var(--ink); font-size:14.5px; }
+  .flow-step-desc{ font-size:13.5px; color:var(--ink-soft); }
+  .flow-arrow-down{ color:var(--ink-faint); padding:2px 0 2px 24px; font-size:15px; }
+  .flow-mini{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 6px; }
+  .flow-mini-step{ display:inline-flex; gap:6px; align-items:baseline; border:1px solid var(--line-strong); border-radius:999px; padding:3px 12px; background:var(--surface); font-size:13px; }
+  .flow-mini-step span{ font-family:'DM Mono',monospace; font-size:11px; color:var(--accent-ink); }
+  .flow-mini-arrow{ color:var(--ink-faint); }
+  .flow-mini-note{ font-size:12.5px; color:var(--ink-faint); margin-bottom:12px; }
+  .inline-walkthrough{ margin:0 0 10px; }
+
+  /* ───── screenshot + region detail ───── */
+  .shot-map{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,3fr); gap:18px; align-items:start; margin:10px 0 18px; }
+  .shot-map.narrow{ grid-template-columns:minmax(0,6fr) minmax(0,4fr); }
+  .shot-map > .sub-title{ grid-column:1 / -1; margin:0; font-size:12px; color:var(--ink-faint); font-weight:600; letter-spacing:.04em; }
+  @media (max-width:860px){ .shot-map, .shot-map.narrow{ grid-template-columns:1fr; } }
+  .shot-frame{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px; margin:6px 0 14px; }
+  .shot-frame img{ display:block; width:100%; height:auto; border-radius:8px; cursor:zoom-in; }
+  .shot-ph{ display:none; padding:40px 12px; text-align:center; color:var(--ink-faint); font-size:13px; border:1px dashed var(--line-strong); border-radius:8px; }
+  .shot-cap{ font-size:12.5px; color:var(--ink-faint); margin-top:8px; line-height:1.55; }
+  .region-index-note{ font-size:12px; color:var(--ink-faint); }
+  .region-detail{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:0 0 12px; }
+  .region-detail h4{ font-size:15px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px; }
+  .rd-func{ font-weight:400; font-size:13.5px; color:var(--ink-soft); }
+  .rd-cols{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:760px){ .rd-cols{ grid-template-columns:1fr; } }
+  .rd-label{ font-size:12px; font-weight:700; color:var(--ink-faint); margin-bottom:4px; letter-spacing:.03em; }
+  .rd-list{ margin:0; padding-left:18px; font-size:13.5px; color:var(--ink-soft); }
+  .rd-list li{ margin:3px 0; }
+
+  /* currency tabs (後台數值表) */
+  .tab-bar{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 4px; }
+  .tab-btn{ border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:4px 14px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .tab-btn.active{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  .tab-content{ display:none; } .tab-content.active{ display:block; }
+
+  /* events */
+  .ev{ display:grid; grid-template-columns:200px 1fr; gap:12px; padding:10px 14px; border-bottom:1px solid var(--line); font-size:14px; }
+  .ev:last-child{ border-bottom:none; }
+  .ev-name{ font-family:'DM Mono',monospace; font-size:12.5px; color:var(--accent-ink); }
+  .ev-box{ background:var(--surface); border:1px solid var(--line); border-radius:12px; margin:10px 0 18px; }
+  @media (max-width:700px){ .ev{ grid-template-columns:1fr; gap:2px; } }
+
+  /* changelog */
+  .revlog{ margin:10px 0; }
+  .revlog-title{ display:none; }
+  .revlog-note{ font-size:12.5px; color:var(--ink-faint); }
+  .revlog td:nth-child(1), .revlog td:nth-child(2){ white-space:nowrap; }
+  tr.hl-row td{ background:var(--accent-soft); }
+
+  /* lightbox */
+  .lb-overlay{ position:fixed; inset:0; z-index:999; background:rgba(0,0,0,.82); display:none; align-items:center; justify-content:center; }
+  .lb-overlay.on{ display:flex; }
+  .lb-img{ max-width:min(1680px,94vw); max-height:92vh; border-radius:8px; }
+  .lb-close{ position:absolute; top:16px; right:18px; background:#fff; color:#111; border:none; border-radius:999px; width:36px; height:36px; font-size:16px; cursor:pointer; }
+  .lb-hint{ position:absolute; bottom:14px; left:0; right:0; text-align:center; color:#ddd; font-size:12px; }
+
+  @media (max-width:900px){
+    :root{ --head-h:96px; }
+    .rail{ display:none; }
+    .main{ padding:26px 16px 80px; }
+    .lmain{ padding:28px 16px 80px; }
+    .topstrip{ padding:10px 16px 4px; }
+    .tabbar{ padding:0 8px; }
+    .topstrip-sep, .topstrip-date{ display:none; }
+    .cover h1{ font-size:28px; }
+  }
+  @media print{ .head{ position:static; } .page[hidden]{ display:flex; } .rail{ display:none; } .lb-overlay{ display:none !important; } }
+
+</style>
+<style>
+  .tbd,.prop{ display:inline-block; font-size:11px; font-weight:700; border-radius:999px; padding:0 8px; margin:0 2px; line-height:1.7; vertical-align:1px; white-space:nowrap; }
+  .tbd{ background:var(--warn-soft); color:var(--warn); border:1px solid var(--warn); }
+  .prop{ background:var(--info-soft); color:var(--info); border:1px solid var(--info); }
+  .tag{ display:inline-block; font-size:11.5px; border-radius:999px; padding:0 8px; margin:1px 3px 1px 0; border:1px solid var(--line-strong); background:var(--surface-2); color:var(--ink-soft); white-space:nowrap; }
+  .tag-req{ border-color:var(--accent); color:var(--accent-ink); background:var(--accent-soft); font-weight:700; }
+  .mock{ background:#16151c; color:#f4f1e8; border-radius:16px; padding:14px; max-width:380px; width:100%; font-size:13px; position:relative; border:1px solid var(--line-strong); }
+  .mock > div{ position:relative; }
+  .mock-head{ display:flex; justify-content:space-between; font-weight:700; margin-bottom:10px; }
+  .mock-pool{ text-align:center; background:linear-gradient(180deg,#3a2a10,#1f1608); border:1px solid #c9a24a; border-radius:12px; padding:10px; margin-bottom:8px; }
+  .mock-lbl{ font-size:11px; color:#d8c08a; letter-spacing:.08em; }
+  .mock-num{ font-size:24px; font-weight:700; color:#ffd36b; font-family:'DM Mono',monospace; }
+  .mock-marq{ background:#24222c; border-radius:999px; padding:4px 12px 4px 30px; font-size:11.5px; margin-bottom:8px; color:#e9e4d6; }
+  .mq-t{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mock-chance{ padding:6px 4px 8px 30px; }
+  .mock-bar{ height:6px; background:#33303c; border-radius:999px; margin:4px 0; overflow:hidden; }
+  .mock-bar i{ display:block; height:100%; background:#E92B0D; }
+  .mock-small{ font-size:11px; color:#b9b3a3; }
+  .mock-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:8px; background:#201e27; border-radius:12px; }
+  .mock-grid > div{ aspect-ratio:1/1; display:grid; place-items:center; background:linear-gradient(160deg,#7a4e1d,#4a2d0e); border:1px solid #c9a24a; border-radius:10px; font-size:20px; color:#ffd36b; font-weight:700; }
+  .mock-foot{ text-align:center; font-size:11.5px; color:#b9b3a3; margin-top:8px; }
+  .mbadge{ position:absolute; left:-6px; top:-6px; z-index:2; width:20px; height:20px; border-radius:50%; background:var(--red-badge); color:#fff; font-size:11px; font-weight:700; display:grid; place-items:center; font-family:'DM Mono',monospace; }
+  .mock-grid > .mbadge{ position:absolute; aspect-ratio:auto; background:var(--red-badge); border:none; font-size:11px; color:#fff; }
+  .mock-pool, .mock-grid{ position:relative; }
+  .shot-map > *{ min-width:0; }
+  @media (max-width:600px){ .spec-table{ display:block; overflow-x:auto; } .mock{ max-width:100%; } .mock-marq{ max-width:100%; } }
+</style>
+<style>
+  .ic-wrap{ position:relative; width:52px; height:52px; flex:none; }
+  .ic-ring{ position:absolute; inset:0; border-radius:50%; background:conic-gradient(#E92B0D var(--p), #33303c 0); }
+  .ic-box{ position:absolute; inset:5px; border-radius:50%; background:linear-gradient(160deg,#7a4e1d,#4a2d0e); display:grid; place-items:center; font-size:20px; }
+  .ic-box.glow{ box-shadow:0 0 12px 3px rgba(255,211,107,.75); }
+  .ic-badge{ position:absolute; right:-6px; top:-6px; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:#E92B0D; color:#fff; font-size:11px; font-weight:700; display:grid; place-items:center; font-family:'DM Mono',monospace; }
+  .ic-wrap.shake{ animation:icshake 1.6s ease-in-out infinite; }
+  @keyframes icshake{ 0%,60%,100%{transform:rotate(0)} 65%{transform:rotate(-12deg)} 72%{transform:rotate(10deg)} 79%{transform:rotate(-8deg)} 86%{transform:rotate(6deg)} 93%{transform:rotate(-3deg)} }
+  @media (prefers-reduced-motion: reduce){ .ic-wrap.shake{ animation:none; } }
+  .mock-toast{ position:relative; margin-top:10px; text-align:center; background:#24222c; border:1px solid #c9a24a; border-radius:12px; padding:8px 10px 8px 26px; font-size:12.5px; color:#f4f1e8; }
+  .mock-toast b{ color:#ffd36b; }
+  .g-step{ font-size:11px; color:#d8c08a; letter-spacing:.08em; margin-bottom:8px; font-family:'DM Mono',monospace; }
+  .g-row{ display:flex; gap:10px; align-items:flex-start; line-height:1.6; }
+  .g-spot{ flex:none; width:40px; height:40px; border-radius:50%; border:2px dashed #ffd36b; display:grid; place-items:center; font-size:18px; }
+  .g-btns{ display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+  .g-skip{ font-size:12px; color:#b9b3a3; padding:4px 10px; }
+  .g-next{ display:inline-block; font-size:12px; font-weight:700; background:#E92B0D; color:#fff; border-radius:999px; padding:4px 14px; }
+  .end-box{ display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; background:#201e27; border-radius:12px; padding:16px 10px; }
+</style>
+</head>
+<body>
+<header class="head">
+  <div class="topstrip"><a class="topstrip-name" href="#home">抽寶箱成效優化 規格書</a><span class="topstrip-ver">V1.0 草稿</span><span class="topstrip-sep">·</span><span style="color:var(--ink-faint);font-size:13px;">Milu</span><span class="topstrip-date">2026-11-30</span><button class="theme-btn" id="theme-btn" type="button">亮／暗</button></div>
+  <nav class="tabbar" role="tablist"><a class="tab tab-home" href="#home" data-tab="home">⌂ 首頁</a><a class="tab" href="#overview" data-tab="overview">總覽</a><a class="tab" href="#rules" data-tab="rules">流程與規則</a><a class="tab" href="#player" data-tab="player">玩家畫面</a><a class="tab" href="#tasks" data-tab="tasks">開發 Task 與成本</a><a class="tab" href="#kpi" data-tab="kpi">成效指標</a><a class="tab" href="#plans" data-tab="plans">最小 vs 完整</a><a class="tab" href="#events" data-tab="events">事件紀錄</a><a class="tab" href="#openq" data-tab="openq">待確認</a><a class="tab" href="#log" data-tab="log">修改紀錄</a></nav>
+</header>
+
+<!-- ═════════ 首頁 ═════════ -->
+<div class="page landing" id="home" data-tab="home"><main class="lmain">
+<div class="cover"><div class="cover-tag">CRM · 抽寶箱 · 成效優化</div><h1>抽寶箱成效優化</h1>
+<p class="cover-purpose">AWC 線路 11/18～11/20 的抽寶箱活動顯示兩個問題：<b>能抽沒抽</b>（達標玩家只有 29.1% 去抽寶箱）、<b>有卡沒用</b>（領卡玩家只有 14% 用過 FREE SPIN 卡）。本規格只處理這兩個問題：把玩家帶回寶箱、讓玩家第一次就學會用卡。本文件獨立於抽寶箱原規格書，原規格未提到的部分一律照原規格。</p>
+<div class="meta"><div><span>類型</span>既有功能優化（玩家端）</div><div><span>版本</span>V1.0（草稿）</div><div><span>日期</span>2026-11-30</div><div><span>作者</span>Milu</div><div><span>平台</span>Force / Combo Gaming</div><div><span>依據</span>Daily Lucky Chest 活動成效簡報（資料截至 11/25）</div></div>
+</div>
+<div class="callout warn" style="max-width:860px;margin-bottom:28px;"><strong>範圍提醒：</strong>本版只做 4 項畫面優化（結算畫面、小獎卡文案、左上 icon、FREE SPIN 卡引導教學）＋1 項規則調整（除最大獎外，FREE SPIN 卡領到就能用）。其他討論過的項目列在 <a href="#compare">最小 vs 完整</a>，本版不做。</div>
+<div class="lcards">
+<div class="lcard" data-go="overview"><a class="lcard-h" href="#overview"><span class="ln">01</span>總覽</a><p class="ldesc">為什麼要優化、決策關係人、Story、本版做與不做。</p><ul><li><a href="#purpose">目的與背景</a></li><li><a href="#stories">Story</a></li><li><a href="#scope">做／不做</a></li></ul></div>
+<div class="lcard" data-go="rules"><a class="lcard-h" href="#rules"><span class="ln">02</span>流程與規則</a><p class="ldesc">運作流程圖、卡片可用時間、引導觸發規則、異常狀態。</p><ul><li><a href="#sysflow">運作流程</a></li><li><a href="#card-rules">卡片可用時間</a></li><li><a href="#guide-rules">引導觸發規則</a></li><li><a href="#edge">異常狀態</a></li></ul></div>
+<div class="lcard" data-go="player"><a class="lcard-h" href="#player"><span class="ln">03</span>玩家畫面</a><p class="ldesc">左上 icon、翻到小獎卡的文案、FREE SPIN 卡引導教學、結算畫面。</p><ul><li><a href="#ui-icon">A4 左上 icon</a></li><li><a href="#ui-copy">A2 小獎卡文案</a></li><li><a href="#ui-guide">A7 引導教學</a></li><li><a href="#ui-end">A1 結算畫面</a></li></ul></div>
+<div class="lcard" data-go="tasks"><a class="lcard-h" href="#tasks"><span class="ln">04</span>開發 Task 與成本</a><p class="ldesc">各職能工作項目（基礎建設另外標示）、人力與獎勵成本。</p><ul><li><a href="#task-list">Task 列表</a></li><li><a href="#cost">成本評估</a></li></ul></div>
+<div class="lcard" data-go="kpi"><a class="lcard-h" href="#kpi"><span class="ln">05</span>成效指標</a><p class="ldesc">怎樣算成功：兩段式目標與守門指標。</p><ul><li><a href="#kpi-main">指標</a></li></ul></div>
+<div class="lcard" data-go="plans"><a class="lcard-h" href="#plans"><span class="ln">06</span>最小 vs 完整</a><p class="ldesc">本版與之後可選的優化項目對照。</p><ul><li><a href="#compare">功能對照</a></li></ul></div>
+<div class="lcard" data-go="events"><a class="lcard-h" href="#events"><span class="ln">07</span>事件紀錄</a><p class="ldesc">要新增哪些紀錄、回答什麼問題。</p><ul><li><a href="#ev-list">事件清單</a></li></ul></div>
+<div class="lcard" data-go="openq"><a class="lcard-h" href="#openq"><span class="ln">08</span>待確認</a><p class="ldesc">我先填了預設做法、需要拍板的事項。</p><ul><li><a href="#oq-list">待確認事項</a></li></ul></div>
+<div class="lcard" data-go="log"><a class="lcard-h" href="#log"><span class="ln">09</span>修改紀錄</a><p class="ldesc">各版本修改摘要。</p><ul><li><a href="#revlog">修改紀錄</a></li></ul></div>
+</div></main></div>
+
+<!-- ═════════ 01 總覽 ═════════ -->
+<div class="page" id="overview" data-tab="overview"><nav class="rail"><a href="#purpose"><span class="n">01</span>目的與背景</a><a href="#stories"><span class="n">02</span>Story</a><a href="#scope"><span class="n">03</span>做／不做</a></nav><main class="main">
+<section class="section" id="purpose"><div class="section-head"><span class="section-num">01</span><h2>開發目的與背景</h2></div><p class="section-dek">活動的門檻沒有問題，玩家是「可以抽卻沒回來抽」、「拿到卡卻不知道怎麼用」。</p>
+<div class="objective"><div class="obj-lbl">目的 · OBJECTIVE</div><div class="obj-text">在玩家<b>可以翻的時候</b>把他帶回寶箱，並讓他在<b>第一次拿到 FREE SPIN 卡時就知道卡在哪、怎麼用</b>。</div></div>
+<div class="cards">
+<div class="card"><div class="card-ic">🎁</div><b>看得到就會回來</b><div>打開寶箱的人有 85% 會翻；流失幾乎全部發生在「回到寶箱」之前。</div></div>
+<div class="card"><div class="card-ic">🎟</div><b>第一次就學會用卡</b><div>60% 領卡玩家從沒打開背包，問題在不知道，不是不想用。</div></div>
+<div class="card"><div class="card-ic">🛑</div><b>不改善就不續辦</b><div>使用狀況不好，活動就不應該繼續辦，所以列為優先優化。</div></div>
+</div>
+<div class="sub-title">背景：過去發生了什麼</div>
+<ul class="rd-list" style="max-width:860px;font-size:14.5px;">
+<li>AWC 線路 Daily Lucky Chest：2026/11/18 14:00～11/20 13:59（2 個活動日），幣別 THB；每天押注解鎖 9 格，1 格現金、8 格 FREE SPIN 卡，卡片<b>隔天 00:00 才能用</b>。</li>
+<li>活躍玩家 1,369 人，64.9%（888 人）達抽獎門檻，但只有 <b>29.1%（258 人）</b>去抽寶箱。</li>
+<li>沒抽的 670 人次中，<b>95% 根本沒回到寶箱</b>：50% 完全沒碰寶箱；45% 進場時看過彈窗（當時格子都鎖著），解鎖後沒回來。解鎖後會自己點 icon 回寶箱的只有 26%。</li>
+<li>9 格全部解鎖時跳出「Daily limit reached」，讀起來像今天結束了，<b>31% 人次留下已解鎖卻沒翻的格子</b>。</li>
+<li>領卡玩家只有 <b>14%</b> 用過卡、<b>60%</b> 從沒打開背包；有用卡的人次中 7 成在隔天就用掉。大客用卡約 5 成，其他客群只有 8～15%。</li>
+<li>前一版抽寶箱有做<b>寶箱累積狀態與事件搖動</b>，當時抽寶箱比例約 7 成；這次的 AWC 版本沒有，本規格把它加回來。</li>
+</ul>
+<div class="sub-title">決策關係人</div>
+<table class="spec-table"><thead><tr><th>角色</th><th>人</th><th>在這次優化裡</th></tr></thead><tbody>
+<tr><td>決策者</td><td>Milu</td><td>範圍、規則、目標拍板</td></tr>
+<tr><td>影響決策</td><td>曉陽（CEO）、合庭（COO）</td><td>活動要不要續辦、成效與成本</td></tr>
+<tr><td>實作</td><td>遊戲組（Web 前端、美術）、後端</td><td>畫面與卡片規則實作、工時評估</td></tr>
+<tr><td>數據</td><td>數據組</td><td>新增事件紀錄、成效報告（沿用 11/25 簡報的計算方式）</td></tr>
+<tr><td>線路方</td><td>AWC（Noon）</td><td>AWC 線路的 CRM 調整須提前通知並由 AWC 先測；本次跟 PB10 線路一起上新版</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="stories"><div class="section-head"><span class="section-num">02</span><h2>Story</h2></div><p class="section-dek">功能範圍以這些 Story 為準，驗收時逐條對照。</p>
+<div class="sub-head"><span class="sub-num">02.1</span>身為玩家</div>
+<ol class="stories">
+<li><span class="sn">1</span><span>身為玩家，我還沒解鎖格子時，可以從左上 icon 的外圈看出<b>押注進度</b>，以便於知道還差多少。</span></li>
+<li><span class="sn">2</span><span>身為玩家，有格子解鎖時，左上 icon 會<b>搖動並顯示可翻格數</b>，以便於我知道現在可以去翻。</span></li>
+<li><span class="sn">3</span><span>身為玩家，我翻到一般 FREE SPIN 卡時，會看到「<b>現在就能用</b>」的提示，以便於知道不用等到隔天。</span></li>
+<li><span class="sn">4</span><span>身為玩家，我<b>第一次</b>拿到現在就能用的卡時，會看到一段引導教學，告訴我卡放在背包、最大獎卡要隔天才能用、用卡時會跳到別的遊戲。</span></li>
+<li><span class="sn">5</span><span>身為玩家，9 格都解鎖但還沒翻完時，畫面告訴我<b>還有幾格可以翻</b>，而不是「今天已達上限」。</span></li>
+<li><span class="sn">6</span><span>身為玩家，9 格全部翻完時，結算畫面有<b>開啟背包</b>的按鈕，以便於直接去看我拿到的卡。</span></li>
+</ol>
+<div class="sub-head"><span class="sub-num">02.2</span>身為系統</div>
+<ol class="stories">
+<li><span class="sn">7</span><span>身為系統，我發 FREE SPIN 卡時依卡別設定可用時間：<b>最大獎卡隔天 00:00 起可用</b>，其他卡<b>領到就能用</b>。</span></li>
+<li><span class="sn">8</span><span>身為系統，我記錄每位玩家是否看過 FREE SPIN 卡引導，<b>每位玩家只觸發一次</b>。</span></li>
+<li><span class="sn">9</span><span>身為系統，用 FREE SPIN 卡轉的局<b>不算進</b>寶箱的累積押注。</span></li>
+<li><span class="sn">10</span><span>身為系統，我記錄玩家點左上 icon、引導教學每一步、結算畫面點開背包的事件，以便於數據組計算成效。</span></li>
+</ol>
+</section>
+
+<section class="section" id="scope"><div class="section-head"><span class="section-num">03</span><h2>本版做什麼 · 不做什麼</h2></div><p class="section-dek">範圍邊界。右欄的項目之後要做時另外討論。</p>
+<div class="scope">
+<div><h4>✔ 本版要做</h4><ul>
+<li>A1 結算畫面：未翻完提示可翻格數；全部翻完加「開啟背包」按鈕</li>
+<li>A2 翻到現在就能用的 FREE SPIN 卡時的文案</li>
+<li>A4 左上 icon：押注進度、解鎖時搖動、可翻格數角標（沿用前一版做法）</li>
+<li>A7 FREE SPIN 卡引導教學（只教學，不強制實際用卡；每位玩家一次）</li>
+<li>卡片可用時間：除最大獎外，領到就能用</li>
+<li>新增事件紀錄（含目前沒記錄的 icon 點擊）</li>
+</ul></div>
+<div><h4>✘ 本版不做</h4><ul>
+<li>解鎖時自動彈出寶箱（列為第二波，視第一波數據決定）</li>
+<li>拿掉進場彈窗的 Start、關閉時縮回 icon 動畫</li>
+<li>第 1 格免費翻或降低第 1 格門檻</li>
+<li>隔天進場提示可用卡、平台推播提醒</li>
+<li>卡片到期天數、獎勵金額與組合調整</li>
+<li>引導教學中直接帶玩家去用卡</li>
+</ul></div>
+</div>
+<div class="callout danger"><strong>已知風險（決定先接受）：</strong>一般卡改成當天就能用、引導教學又說明用卡會跳到別的遊戲，可能讓玩家<b>離開 Combo 遊戲、隔天回來的理由變少</b>。這一版先把用卡比例拉起來，回訪的影響用 <a href="#kpi-main">守門指標</a> 分開追蹤，再決定下一步。</div>
+</section>
+</main></div>
+
+<!-- ═════════ 02 流程與規則 ═════════ -->
+<div class="page" id="rules" data-tab="rules"><nav class="rail"><a href="#sysflow"><span class="n">01</span>運作流程</a><a href="#card-rules"><span class="n">02</span>卡片可用時間</a><a href="#guide-rules"><span class="n">03</span>引導觸發規則</a><a href="#edge"><span class="n">04</span>異常狀態</a></nav><main class="main">
+<section class="section" id="sysflow"><div class="section-head"><span class="section-num">01</span><h2>運作流程</h2></div><p class="section-dek">橘框是本次新增或修改的步驟，其他步驟照原規格。</p>
+<div class="flow-v">
+<div class="flow-step"><div class="flow-step-num">STEP 1</div><div class="flow-step-title">玩家押注，累積押注進度</div><div class="flow-step-desc">用 FREE SPIN 卡轉的局不算。</div></div>
+<div class="flow-arrow-down">↓</div>
+<div class="flow-step highlight"><div class="flow-step-num">STEP 2 · A4</div><div class="flow-step-title">左上 icon 外圈顯示押注進度</div><div class="flow-step-desc">還沒解鎖下一格時，外圈依「目前累積 ÷ 下一格門檻」填滿。</div></div>
+<div class="flow-arrow-down">↓</div>
+<div class="flow-step highlight"><div class="flow-step-num">STEP 3 · A4</div><div class="flow-step-title">格子解鎖 → icon 搖動＋角標顯示可翻格數</div><div class="flow-step-desc">玩家點 icon 打開寶箱。</div></div>
+<div class="flow-arrow-down">↓</div>
+<div class="flow-step"><div class="flow-step-num">STEP 4</div><div class="flow-step-title">玩家翻一格，系統派獎</div><div class="flow-step-desc">現金 → 主錢包；FREE SPIN 卡 → 背包。</div></div>
+<div class="flow-arrow-down">↓</div>
+<div class="flow-step highlight"><div class="flow-step-num">STEP 5 · 卡片規則</div><div class="flow-step-title">依卡別決定可用時間</div><div class="flow-step-desc">最大獎卡：隔天 00:00 起可用（照舊）。其他 FREE SPIN 卡：領到就能用。</div></div>
+<div class="flow-arrow-down">↓</div>
+<div class="flow-step highlight"><div class="flow-step-num">STEP 6 · A7／A2</div><div class="flow-step-title">翻到現在就能用的卡：第一次 → 引導教學；之後 → 顯示文案</div><div class="flow-step-desc">翻牌演出結束後才觸發，不打斷演出。最大獎卡與現金照原規格顯示。</div></div>
+<div class="flow-arrow-down">↓</div>
+<div class="flow-step highlight"><div class="flow-step-num">STEP 7 · A1</div><div class="flow-step-title">結算畫面</div><div class="flow-step-desc">有已解鎖未翻的格子 → 顯示「還有 N 格可以翻」；9 格全部翻完 → 顯示下次重置時間＋「開啟背包」按鈕。</div></div>
+<div class="flow-arrow-down">↓</div>
+<div class="flow-step success"><div class="flow-step-num">結束</div><div class="flow-step-title">玩家在背包用卡（跳轉到卡片指定的遊戲）</div><div class="flow-step-desc">跳轉前的提示照 FREE SPIN 卡原規格。</div></div>
+</div>
+</section>
+
+<section class="section" id="card-rules"><div class="section-head"><span class="section-num">02</span><h2>卡片可用時間</h2></div><p class="section-dek">只改「什麼時候可以用」，卡片面額、局數、到期天數都不變。</p>
+<table class="spec-table"><thead><tr><th>獎項</th><th>格數</th><th>原本</th><th>本版</th></tr></thead><tbody>
+<tr><td>小獎 FREE SPIN 卡（1 單位）</td><td>6 格</td><td>隔天 00:00 起可用</td><td><b>領到就能用</b></td></tr>
+<tr><td>FREE SPIN 卡（2 單位）</td><td>1 格</td><td>隔天 00:00 起可用</td><td><b>領到就能用</b></td></tr>
+<tr><td>最大獎 FREE SPIN 卡（10 單位，又稱最終獎、大卡）</td><td>1 格</td><td>隔天 00:00 起可用</td><td>隔天 00:00 起可用（不變）</td></tr>
+<tr><td>現金</td><td>1 格</td><td>直接入主錢包</td><td>不變</td></tr>
+</tbody></table>
+<div class="callout info"><strong>到期日：</strong>卡片 14 天到期的規則不變，從領卡當下開始算。 <span class="tbd">待確認</span>：原本是從領卡時間算還是從可用時間算，後端確認後照現行做法。</div>
+</section>
+
+<section class="section" id="guide-rules"><div class="section-head"><span class="section-num">03</span><h2>引導觸發規則</h2></div><p class="section-dek">引導只教學，不強制玩家實際用卡。</p>
+<table class="spec-table"><tbody>
+<tr><td style="width:160px"><strong>觸發條件</strong></td><td>玩家第一次翻到「現在就能用」的 FREE SPIN 卡（小獎卡或 2 單位卡），在該次翻牌演出結束後觸發。</td></tr>
+<tr><td><strong>次數</strong></td><td>每位玩家只觸發一次；記錄存在後端，換裝置不會重跳。</td></tr>
+<tr><td><strong>不觸發</strong></td><td>翻到現金或最大獎卡時不觸發，等到第一次翻到現在就能用的卡才觸發。</td></tr>
+<tr><td><strong>內容</strong></td><td>4 步：卡放進背包 → 這張卡現在就能用 → 最大獎卡要隔天 00:00 才能用 → 用卡會跳到卡片指定的遊戲。畫面見 <a href="#ui-guide">A7</a>。</td></tr>
+<tr><td><strong>結束</strong></td><td>按最後一步的「我知道了」，或按「略過」，都算看過，之後不再觸發。</td></tr>
+<tr><td><strong>看過之後</strong></td><td>再翻到現在就能用的卡，只顯示 <a href="#ui-copy">A2 文案</a>。</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="edge"><div class="section-head"><span class="section-num">04</span><h2>異常狀態</h2></div><p class="section-dek">預設處理方式，有不同意見請在待確認標註。</p>
+<table class="spec-table"><thead><tr><th style="width:36px">#</th><th>情況</th><th>處理方式</th></tr></thead><tbody>
+<tr><td>1</td><td>引導進行中斷線、關閉遊戲或重新整理</td><td>沒按完也沒按略過，不算看過；下次翻到現在就能用的卡時重新觸發。</td></tr>
+<tr><td>2</td><td>引導進行中，寶箱進入每日重置時間</td><td>引導照常走完；結束後寶箱照原規格重置。</td></tr>
+<tr><td>3</td><td>同一次翻牌後，玩家很快連續翻下一格</td><td>引導期間寶箱格子不能點，引導結束才能繼續翻。</td></tr>
+<tr><td>4</td><td>寫入「已看過」失敗</td><td>前端照常結束引導；下次再觸發時以後端紀錄為準（最多多看一次，不影響派獎）。</td></tr>
+<tr><td>5</td><td>icon 搖動時玩家正在 FREE GAME 或自動旋轉</td><td>icon 照常搖動與顯示角標，不彈出任何視窗、不擋操作。</td></tr>
+<tr><td>6</td><td>卡片發出時可用時間寫入失敗</td><td>依卡別預設值處理：最大獎卡隔天 00:00、其他卡立即；並記錄事件供查詢。</td></tr>
+</tbody></table>
+</section>
+</main></div>
+
+<!-- ═════════ 03 玩家畫面 ═════════ -->
+<div class="page" id="player" data-tab="player"><nav class="rail"><a href="#ui-icon"><span class="n">01</span>A4 左上 icon</a><a href="#ui-copy"><span class="n">02</span>A2 小獎卡文案</a><a href="#ui-guide"><span class="n">03</span>A7 引導教學</a><a href="#ui-end"><span class="n">04</span>A1 結算畫面</a><a href="#ui-copytable"><span class="n">05</span>文案總表</a></nav><main class="main">
+<section class="section" id="ui-icon"><div class="section-head"><span class="section-num">01</span><h2>A4 左上 icon：押注進度＋解鎖搖動</h2></div><p class="section-dek">把前一版抽寶箱做過的「寶箱累積狀態＋事件搖動」加回來。以下是排版示意，正式素材沿用前一版或由美術處理 <span class="tbd">前一版素材待遊戲組提供</span></p>
+<div class="info-grid-3">
+<div class="info-card"><div class="mock" style="max-width:220px;"><div style="display:flex;gap:10px;align-items:center;"><div class="ic-wrap"><div class="ic-ring" style="--p:62%"></div><div class="ic-box">🎁</div></div><div class="mock-small">再押 ฿38<br>解鎖下一格</div></div></div><div class="info-card-title" style="margin-top:8px;">① 還沒解鎖</div><div class="info-card-desc">外圈依押注進度填滿；不搖動、不顯示角標。</div></div>
+<div class="info-card"><div class="mock" style="max-width:220px;"><div style="display:flex;gap:10px;align-items:center;"><div class="ic-wrap shake"><div class="ic-ring" style="--p:100%"></div><div class="ic-box glow">🎁</div><span class="ic-badge">2</span></div><div class="mock-small">解鎖當下搖動<br>角標＝可翻格數</div></div></div><div class="info-card-title" style="margin-top:8px;">② 有格子可翻</div><div class="info-card-desc">格子解鎖的當下搖動一次；之後保持發光＋角標，直到可翻格數歸 0。</div></div>
+<div class="info-card"><div class="mock" style="max-width:220px;"><div style="display:flex;gap:10px;align-items:center;"><div class="ic-wrap"><div class="ic-ring" style="--p:100%;opacity:.35"></div><div class="ic-box" style="filter:grayscale(.6);">🎁</div></div><div class="mock-small">今日已翻完</div></div></div><div class="info-card-title" style="margin-top:8px;">③ 9 格全部翻完</div><div class="info-card-desc">靜止、不發光、沒有角標；點了照常打開寶箱（結算畫面）。</div></div>
+</div>
+<div class="region-detail" id="ui-icon-d"><h4><span class="region-td">A4</span>左上 icon<span class="rd-func">在玩家可以翻的時候把他帶回寶箱</span></h4><div class="rd-cols">
+<div><div class="rd-label">規則</div><ul class="rd-list"><li>取代目前只有紅點的提示。</li><li>進度外圈：目前累積押注 ÷ 下一格門檻；每局押注結算後更新。</li><li>角標：已解鎖、還沒翻的格數（1～9）。</li><li>有新格子解鎖時再搖動一次（角標數字同時更新）。</li><li>搖動長度、間隔、發光效果沿用前一版 <span class="tbd">待遊戲組提供前一版規格</span>。</li></ul></div>
+<div><div class="rd-label">異常</div><ul class="rd-list"><li>活動暫停或結束：照原規格處理 icon（隱藏或灰化），不搖動。</li><li>FREE GAME、自動旋轉中：照常顯示，不彈窗、不擋操作。</li><li>斷線：照原規格 icon 灰化，不顯示角標。</li></ul></div></div></div>
+</section>
+
+<section class="section" id="ui-copy"><div class="section-head"><span class="section-num">02</span><h2>A2 翻到現在就能用的卡</h2></div><p class="section-dek">只加文案。最大獎卡「隔天才能用」的說明放在 A7 引導裡，翻牌結果畫面不另外加。</p>
+<div class="shot-map narrow">
+<div class="mock">
+  <div class="mock-head"><span>Lucky Chest</span><span>✕</span></div>
+  <div class="mock-grid"><div>🎟</div><div>?</div><div>?</div><div>?</div><div>?</div><div>?</div><div>?</div><div>?</div><div>?</div></div>
+  <div class="mock-toast"><span class="mbadge">A</span>FREE SPIN 卡 × 1 已放進背包<br><b>現在就能用！</b></div>
+</div>
+<div><div class="region-index-note">區域索引</div>
+<table class="spec-table"><tbody><tr><td class="region-td">A</td><td><a href="#ui-copy-a">現在就能用的提示</a></td></tr></tbody></table></div>
+</div>
+<div class="region-detail" id="ui-copy-a"><h4><span class="region-td">A</span>現在就能用的提示<span class="rd-func">讓玩家知道不用等到隔天</span></h4><div class="rd-cols">
+<div><div class="rd-label">規則</div><ul class="rd-list"><li>翻到小獎卡或 2 單位卡時，在翻牌結果上顯示，約 2 秒後自動消失 <span class="tbd">秒數待前端確認</span>。</li><li>第一次翻到時改走 A7 引導，不顯示這段文案。</li><li>翻到最大獎卡、現金：照原規格顯示，不加這段文案。</li></ul></div>
+<div><div class="rd-label">文案</div><ul class="rd-list"><li>見 <a href="#ui-copytable">文案總表</a> C1。</li></ul></div></div></div>
+</section>
+
+<section class="section" id="ui-guide"><div class="section-head"><span class="section-num">03</span><h2>A7 FREE SPIN 卡引導教學</h2></div><p class="section-dek">半透明遮罩＋聚光框，一步一步說明。只教學，不帶玩家去用卡。</p>
+<div class="info-grid-2">
+<div class="info-card"><div class="mock" style="max-width:300px;"><div class="g-step">STEP 1 / 4</div><div class="g-row"><span class="g-spot">🎒</span><div>FREE SPIN 卡已經放進<b>背包</b>，點這裡就能找到。</div></div><div class="g-btns"><span class="g-skip">略過</span><span class="g-next">下一步</span></div></div><div class="info-card-desc" style="margin-top:8px;">聚光框框住背包入口；卡片圖示從寶箱飛進背包。</div></div>
+<div class="info-card"><div class="mock" style="max-width:300px;"><div class="g-step">STEP 2 / 4</div><div class="g-row"><span class="g-spot">🎟</span><div>這張卡<b>現在就能用</b>，不用等到明天。</div></div><div class="g-btns"><span class="g-skip">略過</span><span class="g-next">下一步</span></div></div><div class="info-card-desc" style="margin-top:8px;">顯示剛拿到的那張卡（面額、局數）。</div></div>
+<div class="info-card"><div class="mock" style="max-width:300px;"><div class="g-step">STEP 3 / 4</div><div class="g-row"><span class="g-spot">👑</span><div>翻到<b>最大獎卡</b>時，卡會先存進背包，<b>隔天 00:00</b> 起才能用。</div></div><div class="g-btns"><span class="g-skip">略過</span><span class="g-next">下一步</span></div></div><div class="info-card-desc" style="margin-top:8px;">顯示最大獎卡的圖示，讓玩家記得隔天回來。</div></div>
+<div class="info-card"><div class="mock" style="max-width:300px;"><div class="g-step">STEP 4 / 4</div><div class="g-row"><span class="g-spot">↗</span><div>在背包點<b>使用</b>後，會跳到這張卡指定的遊戲開始轉。</div></div><div class="g-btns"><span class="g-next">我知道了</span></div></div><div class="info-card-desc" style="margin-top:8px;">最後一步沒有略過鈕；按「我知道了」結束，回到寶箱。</div></div>
+</div>
+<div class="region-detail" id="ui-guide-d"><h4><span class="region-td">A7</span>引導教學<span class="rd-func">讓玩家第一次拿卡就知道卡在哪、什麼時候能用、怎麼用</span></h4><div class="rd-cols">
+<div><div class="rd-label">規則</div><ul class="rd-list"><li>觸發與次數見 <a href="#guide-rules">引導觸發規則</a>。</li><li>引導期間寶箱格子不能點，遊戲畫面被遮罩蓋住。</li><li>STEP 1～3 可按「略過」，略過也算看過。</li><li>不提供「去用卡」按鈕；玩家結束引導後自己決定要不要去背包。</li></ul></div>
+<div><div class="rd-label">異常</div><ul class="rd-list"><li>中斷（斷線、關閉、重新整理）：不算看過，下次再觸發。</li><li>背包入口不在畫面上（例如視窗太小被收起）：STEP 1 改框住選單按鈕 <span class="tbd">待前端確認入口位置</span>。</li></ul></div></div></div>
+</section>
+
+<section class="section" id="ui-end"><div class="section-head"><span class="section-num">04</span><h2>A1 結算畫面</h2></div><p class="section-dek">拿掉會被誤會成「今天結束了」的「Daily limit reached」，依狀態顯示兩種畫面。</p>
+<div class="info-grid-2">
+<div class="info-card"><div class="mock" style="max-width:300px;"><div class="mock-head"><span>Lucky Chest</span><span>✕</span></div><div class="end-box"><div style="font-size:26px;">🎁</div><b>還有 9 格可以翻！</b><div class="mock-small">今天的格子已全部解鎖</div><span class="g-next" style="margin-top:8px;">開始翻</span></div></div><div class="info-card-title" style="margin-top:8px;">狀態一：9 格都解鎖，還有格子沒翻</div><div class="info-card-desc">顯示剩餘可翻格數；按「開始翻」回到格子畫面。</div></div>
+<div class="info-card"><div class="mock" style="max-width:300px;"><div class="mock-head"><span>Lucky Chest</span><span>✕</span></div><div class="end-box"><div style="font-size:26px;">✨</div><b>今天的寶箱都開完了</b><div class="mock-small">下次重置：明天 14:00</div><span class="g-next" style="margin-top:8px;">🎒 開啟背包</span></div></div><div class="info-card-title" style="margin-top:8px;">狀態二：9 格全部翻完</div><div class="info-card-desc">顯示下次重置時間＋「開啟背包」按鈕，點了直接打開背包。</div></div>
+</div>
+<div class="region-detail" id="ui-end-d"><h4><span class="region-td">A1</span>結算畫面<span class="rd-func">別讓玩家以為今天結束了，翻完就帶去背包</span></h4><div class="rd-cols">
+<div><div class="rd-label">規則</div><ul class="rd-list"><li>狀態一：9 格都解鎖、還有格子沒翻時出現，取代「Daily limit reached」。</li><li>狀態二：9 格全部翻完時出現。</li><li>重置時間依線路的每日重置時間顯示（AWC 為 UTC+8 14:00）。</li><li>「開啟背包」沿用現有背包功能，不另做新畫面。</li></ul></div>
+<div><div class="rd-label">異常</div><ul class="rd-list"><li>背包打開失敗：照背包原規格的錯誤提示。</li><li>9 格還沒全部解鎖：不顯示結算畫面，照原規格顯示格子與押注進度。</li></ul></div></div></div>
+</section>
+
+<section class="section" id="ui-copytable"><div class="section-head"><span class="section-num">05</span><h2>文案總表</h2></div><p class="section-dek">英文為草稿，多國語系 <span class="tbd">待補</span>，最後以多國語系主檔為準。</p>
+<table class="spec-table"><thead><tr><th style="width:52px">代碼</th><th style="width:120px">位置</th><th>中文</th><th>英文（草稿）</th></tr></thead><tbody>
+<tr><td>C1</td><td>A2</td><td>FREE SPIN 卡 × {n} 已放進背包，現在就能用！</td><td>FREE SPIN card × {n} added to your bag — ready to use now!</td></tr>
+<tr><td>C2</td><td>A7 STEP 1</td><td>FREE SPIN 卡已經放進背包，點這裡就能找到。</td><td>Your FREE SPIN card is in your bag. Tap here to find it.</td></tr>
+<tr><td>C3</td><td>A7 STEP 2</td><td>這張卡現在就能用，不用等到明天。</td><td>This card is ready to use now — no need to wait.</td></tr>
+<tr><td>C4</td><td>A7 STEP 3</td><td>翻到最大獎卡時，卡會先存進背包，隔天 00:00 起才能用。</td><td>The Grand Prize card is saved to your bag and can be used from 00:00 tomorrow.</td></tr>
+<tr><td>C5</td><td>A7 STEP 4</td><td>在背包點「使用」後，會跳到這張卡指定的遊戲開始轉。</td><td>Tap "Use" in your bag to jump to the card's game and start spinning.</td></tr>
+<tr><td>C6</td><td>A7 按鈕</td><td>略過／下一步／我知道了</td><td>Skip / Next / Got it</td></tr>
+<tr><td>C7</td><td>A1 狀態一</td><td>還有 {n} 格可以翻！／開始翻</td><td>{n} chests ready to open! / Open now</td></tr>
+<tr><td>C8</td><td>A1 狀態二</td><td>今天的寶箱都開完了／下次重置：{time}／開啟背包</td><td>All chests opened today / Next reset: {time} / Open bag</td></tr>
+<tr><td>C9</td><td>A4</td><td>再押 {amount} 解鎖下一格</td><td>Bet {amount} more to unlock the next chest</td></tr>
+</tbody></table>
+</section>
+</main></div>
+
+<!-- ═════════ 04 Task 與成本 ═════════ -->
+<div class="page" id="tasks" data-tab="tasks"><nav class="rail"><a href="#task-list"><span class="n">01</span>Task 列表</a><a href="#cost"><span class="n">02</span>成本評估</a></nav><main class="main">
+<section class="section" id="task-list"><div class="section-head"><span class="section-num">01</span><h2>Task 列表與職能</h2></div><p class="section-dek">標 <span class="tag tag-req">🏗 基礎建設</span> 的是其他工作的前置，或日後其他功能也會用到，要先做。</p>
+<div class="table-scroll"><table class="spec-table"><thead><tr><th style="width:36px">#</th><th>Task</th><th style="width:160px">職能</th><th>備註</th></tr></thead><tbody>
+<tr><td>1</td><td>FREE SPIN 卡發卡時依卡別設定可用時間（最大獎卡隔天 00:00、其他立即）</td><td><span class="tag tag-eng">⚙ 後端</span><span class="tag tag-req">🏗 基礎建設</span></td><td>FREE SPIN 卡系統共用，其他活動發卡也能用卡別設定</td></tr>
+<tr><td>2</td><td>玩家引導紀錄：每位玩家是否看過某個引導（存後端、提供查詢與寫入）</td><td><span class="tag tag-eng">⚙ 後端</span><span class="tag tag-req">🏗 基礎建設</span></td><td>日後其他新手引導可共用</td></tr>
+<tr><td>3</td><td>確認 FREE SPIN 卡局不算進寶箱累積押注（現行行為檢查）</td><td><span class="tag tag-eng">⚙ 後端</span></td><td>卡片改當天可用前必須確認</td></tr>
+<tr><td>4</td><td>A4 左上 icon：進度外圈、解鎖搖動、發光、角標、全部翻完狀態</td><td><span class="tag tag-opt">🖥 Web 前端</span><span class="tag tag-design">🎨 美術</span></td><td>沿用前一版做法與素材</td></tr>
+<tr><td>5</td><td>A2 翻到現在就能用的卡的提示</td><td><span class="tag tag-opt">🖥 Web 前端</span></td><td></td></tr>
+<tr><td>6</td><td>A7 引導教學：遮罩、聚光框、4 步、略過、中斷處理、讀寫引導紀錄</td><td><span class="tag tag-opt">🖥 Web 前端</span><span class="tag tag-design">🎨 美術</span></td><td>依 Task 2</td></tr>
+<tr><td>7</td><td>A1 結算畫面兩種狀態、「開啟背包」按鈕</td><td><span class="tag tag-opt">🖥 Web 前端</span><span class="tag tag-design">🎨 美術</span></td><td>拿掉「Daily limit reached」</td></tr>
+<tr><td>8</td><td>多國語系文案（C1～C9）</td><td><span class="tag tag-pm">📋 企劃&amp;PM</span></td><td>寫回多國語系主檔</td></tr>
+<tr><td>9</td><td>事件紀錄：icon 點擊、引導每一步、結算畫面開啟背包、發卡可用時間</td><td><span class="tag tag-opt">🖥 Web 前端</span><span class="tag tag-eng">⚙ 後端</span><span class="tag tag-data">📊 數據組</span></td><td>icon 點擊目前沒有記錄</td></tr>
+<tr><td>10</td><td>成效報告（沿用 11/25 簡報的計算方式）</td><td><span class="tag tag-data">📊 數據組</span></td><td>新增守門指標</td></tr>
+<tr><td>11</td><td>測試：icon 各狀態、卡片可用時間、引導只出現一次與中斷、結算畫面、多語系</td><td><span class="tag tag-qa">✅ QA</span></td><td></td></tr>
+<tr><td>12</td><td>通知 AWC（Noon）與 PB10 上線排程</td><td><span class="tag tag-pm">📋 企劃&amp;PM</span></td><td>AWC 線路須提前通知並由 AWC 先測</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="section" id="cost"><div class="section-head"><span class="section-num">02</span><h2>成本評估</h2></div><p class="section-dek">人力為初步估算，<b>需要各職能確認</b>。獎勵成本為上限估算，不是預測。</p>
+<div class="sub-title">人力（人天，初估）</div>
+<div class="table-scroll"><table class="spec-table"><thead><tr><th>職能</th><th>工作</th><th>初估</th></tr></thead><tbody>
+<tr><td>後端</td><td>Task 1～3、9</td><td>2～3</td></tr>
+<tr><td>Web 前端</td><td>Task 4～7、9</td><td>5～7</td></tr>
+<tr><td>美術</td><td>icon 狀態、引導畫面、結算畫面（沿用前一版素材可再少）</td><td>2～3</td></tr>
+<tr><td>企劃&amp;PM</td><td>文案、對外通知、驗收</td><td>1～2</td></tr>
+<tr><td>數據組</td><td>事件欄位、成效報告</td><td>1～2</td></tr>
+<tr><td>QA</td><td>Task 11</td><td>2～3</td></tr>
+<tr><td><strong>合計</strong></td><td></td><td><strong>13～20 人天</strong> <span class="tbd">待各職能評估</span></td></tr>
+</tbody></table></div>
+<div class="sub-title">獎勵成本（以 AWC 這次活動推算）</div>
+<table class="spec-table"><tbody>
+<tr><td style="width:180px"><strong>現況</strong></td><td>2 個活動日共發出 4,415 THB（約 2,200 THB／天），抽寶箱比例 29.1%，實際只有理論值的 85%。</td></tr>
+<tr><td><strong>為什麼會變高</strong></td><td>成本低是因為玩家沒去翻，不是數值設得省。抽寶箱的人變多、翻得越多，成本就越接近理論值（翻滿 9 格＝累積押注的 2%）。<b>預算請用理論值 100% 抓，不要用 85%。</b></td></tr>
+<tr><td><strong>上限估算</strong></td><td>每天成本 ≈ 2,200 × (目標抽寶箱比例 ÷ 29.1%) ÷ 0.85<br>・第一波 50%：約 <b>4,500 THB／天</b><br>・第二波 70%：約 <b>6,200 THB／天</b><br>假設活躍人數、客群比例與這次相同。</td></tr>
+<tr><td><strong>卡片改當天可用的影響</strong></td><td>不改變卡片面額，所以發出金額不變；用卡的人變多，實際派彩會增加。這次已用的卡贏分約為面額的 64%，可以用面額當成本上限。</td></tr>
+</tbody></table>
+</section>
+</main></div>
+
+<!-- ═════════ 05 KPI ═════════ -->
+<div class="page" id="kpi" data-tab="kpi"><nav class="rail"><a href="#kpi-main"><span class="n">01</span>指標</a></nav><main class="main">
+<section class="section" id="kpi-main"><div class="section-head"><span class="section-num">01</span><h2>怎樣算成功</h2></div><p class="section-dek">採兩段式目標：本版先拉到第一波目標，第二波視數據決定要不要加「解鎖時自動彈出」。計算方式沿用 11/25 簡報。</p>
+<div class="sub-title">硬性指標（可量化）</div>
+<table class="spec-table"><thead><tr><th>指標</th><th>計算方式</th><th>基準</th><th>第一波（本版）</th><th>第二波</th></tr></thead><tbody>
+<tr><td><strong>抽寶箱比例</strong></td><td>達抽獎門檻的玩家中，有翻至少 1 格的比例</td><td>29.1%</td><td><b>45～50%</b></td><td>70%</td></tr>
+<tr><td><strong>用卡比例</strong></td><td>領卡玩家 3 天內有用卡的比例（以玩家 × 領卡日計）</td><td>14%</td><td colspan="2"><b>60% 以上</b></td></tr>
+<tr><td>解鎖後回到寶箱</td><td>格子解鎖後，玩家自己點 icon 打開寶箱的比例</td><td>26%</td><td colspan="2">觀察（icon 點擊開始記錄後才有完整數字）</td></tr>
+<tr><td>開過背包</td><td>領卡玩家中打開過背包的比例</td><td>40%</td><td colspan="2">觀察</td></tr>
+</tbody></table>
+<div class="sub-title">守門指標（不能變差）</div>
+<table class="spec-table"><thead><tr><th>指標</th><th>為什麼要看</th><th>基準</th></tr></thead><tbody>
+<tr><td>領卡隔天回 Combo 的比例</td><td>卡片改當天可用、引導說明會跳轉，可能讓玩家離開 Combo、隔天少回來</td><td>25%</td></tr>
+<tr><td>最大獎卡隔天回來使用的比例</td><td>現在只剩最大獎卡負責把人帶回來，要單獨看</td><td><span class="tbd">待數據組從 11/18 資料計算</span></td></tr>
+</tbody></table>
+<div class="callout info"><strong>用卡比例要拆開看：</strong>「當天用掉的卡」看 A7 引導有沒有效；「隔天回來用最大獎卡」看回訪有沒有變差。只看合計，用卡比例會很漂亮，但回訪下降會看不出來。</div>
+<div class="sub-title">軟性指標（觀察用）</div>
+<ul class="rd-list" style="max-width:860px;">
+<li>引導完成率與略過率；略過集中在哪一步。</li>
+<li>玩家用卡跳轉到別的遊戲後，有沒有回到原本的 Combo 遊戲。</li>
+<li>客服是否收到「卡不能用」「找不到卡」類型的反應（應該下降）。</li>
+</ul>
+<div class="sub-title">比較方式</div>
+<p class="body-text">新版上線後的活動期間 vs AWC 11/18～11/20（不同線路需分開看）。新玩家佔達標人數將近一半，報告須把新玩家與有客群標籤的玩家分開呈現。觀察期 <span class="tbd">待定</span>。</p>
+</section>
+</main></div>
+
+<!-- ═════════ 06 最小 vs 完整 ═════════ -->
+<div class="page" id="plans" data-tab="plans"><nav class="rail"><a href="#compare"><span class="n">01</span>功能對照</a></nav><main class="main">
+<section class="section" id="compare"><div class="section-head"><span class="section-num">01</span><h2>最小方案（本版）vs 完整方案</h2></div><p class="section-dek">完整方案的項目是討論過、本版不做的優化，要做時再由 Milu 決定。</p>
+<div class="table-scroll"><table class="spec-table"><thead><tr><th>功能</th><th>解決的問題</th><th style="width:110px">最小（本版）</th><th style="width:110px">完整</th></tr></thead><tbody>
+<tr><td>A1 結算畫面（可翻格數、開啟背包）</td><td>能抽沒抽、有卡沒用</td><td class="check">✔</td><td class="check">✔</td></tr>
+<tr><td>A2 現在就能用的提示</td><td>有卡沒用</td><td class="check">✔</td><td class="check">✔</td></tr>
+<tr><td>A4 左上 icon（進度、搖動、角標）</td><td>能抽沒抽</td><td class="check">✔</td><td class="check">✔</td></tr>
+<tr><td>A7 FREE SPIN 卡引導教學</td><td>有卡沒用</td><td class="check">✔</td><td class="check">✔</td></tr>
+<tr><td>除最大獎外領到就能用</td><td>有卡沒用</td><td class="check">✔</td><td class="check">✔</td></tr>
+<tr><td>icon 點擊與引導事件紀錄</td><td>算得出成效</td><td class="check">✔</td><td class="check">✔</td></tr>
+<tr><td>A5 解鎖時自動彈出寶箱（含不打斷遊戲的規則）</td><td>能抽沒抽</td><td class="cross">✘</td><td class="check">✔ 第二波</td></tr>
+<tr><td>A3 拿掉進場彈窗的 Start</td><td>能抽沒抽</td><td class="cross">✘</td><td class="check">✔</td></tr>
+<tr><td>A6 關閉彈窗時縮回 icon</td><td>記得入口</td><td class="cross">✘</td><td class="check">✔</td></tr>
+<tr><td>隔天進場提示可用的最大獎卡</td><td>回訪</td><td class="cross">✘</td><td class="check">✔</td></tr>
+<tr><td>平台推播提醒用卡（需 AWC／PMS 配合）</td><td>回訪</td><td class="cross">✘</td><td class="check">✔</td></tr>
+<tr><td>卡片到期天數縮短</td><td>未兌現獎勵負擔</td><td class="cross">✘</td><td>視 12/6 數據</td></tr>
+<tr><td>小客、新玩家獎勵組合調整</td><td>FREE SPIN 卡對小客效果低</td><td class="cross">✘</td><td>視 12/6 數據</td></tr>
+</tbody></table></div>
+</section>
+</main></div>
+
+<!-- ═════════ 07 事件紀錄 ═════════ -->
+<div class="page" id="events" data-tab="events"><nav class="rail"><a href="#ev-list"><span class="n">01</span>事件清單</a></nav><main class="main">
+<section class="section" id="ev-list"><div class="section-head"><span class="section-num">01</span><h2>事件紀錄</h2></div><p class="section-dek">只列本次新增或要補欄位的事件；原有事件照原規格。欄位格式 <span class="tbd">待後端與數據組確認</span></p>
+<div class="ev-box">
+<div class="ev"><div class="ev-name">chest_icon_click</div><div>玩家點左上 icon（現有代碼 1000，目前沒記錄），附帶當下 icon 狀態（未解鎖／可翻 N 格／已翻完）。回答：解鎖後有多少人自己回寶箱、A4 有沒有效。</div></div>
+<div class="ev"><div class="ev-name">chest_icon_shake</div><div>icon 因格子解鎖而搖動。回答：搖動後多久內點 icon 的比例。</div></div>
+<div class="ev"><div class="ev-name">fs_guide_start</div><div>引導開始，附帶觸發的卡片編號。回答：多少人看到引導。</div></div>
+<div class="ev"><div class="ev-name">fs_guide_step</div><div>進入第幾步。回答：玩家在哪一步離開。</div></div>
+<div class="ev"><div class="ev-name">fs_guide_end</div><div>引導結束，結束方式（完成／略過於第幾步／中斷）。回答：完成率、略過率；看過引導的人用卡比例有沒有比較高。</div></div>
+<div class="ev"><div class="ev-name">chest_end_view</div><div>結算畫面出現，附帶狀態（還有 N 格／全部翻完）。回答：A1 狀態一出現後，玩家有沒有回去翻。</div></div>
+<div class="ev"><div class="ev-name">chest_end_bag_click</div><div>在結算畫面點「開啟背包」。回答：翻完之後去背包的比例。</div></div>
+<div class="ev"><div class="ev-name">fs_card_issued（補欄位）</div><div>發卡時記錄卡別與可用時間。回答：當天可用卡與最大獎卡的用卡比例分別是多少。</div></div>
+</div>
+</section>
+</main></div>
+
+<!-- ═════════ 08 待確認 ═════════ -->
+<div class="page" id="openq" data-tab="openq"><nav class="rail"><a href="#oq-list"><span class="n">01</span>待確認事項</a></nav><main class="main">
+<section class="section" id="oq-list"><div class="section-head"><span class="section-num">01</span><h2>待確認事項</h2></div><p class="section-dek">標 <span class="prop">預設</span> 的是規格書先採用的做法，Milu 沒有異議就照做。</p>
+<table class="spec-table"><thead><tr><th style="width:36px">#</th><th>事項</th><th>預設做法</th><th style="width:140px">誰確認</th></tr></thead><tbody>
+<tr><td>1</td><td>A2 文案與 A7 觸發，是否也適用 2 單位卡</td><td><span class="prop">預設</span> 適用。2 單位卡也改成當天可用，狀態相同，提示一致比較不會混淆</td><td>Milu</td></tr>
+<tr><td>2</td><td>引導可以略過，略過算看過；中斷不算看過、下次再觸發</td><td><span class="prop">預設</span> 如左</td><td>Milu</td></tr>
+<tr><td>3</td><td>已經用過 FREE SPIN 卡的玩家，是否也觸發引導</td><td><span class="prop">預設</span> 所有人都觸發一次（規則單純）</td><td>Milu</td></tr>
+<tr><td>4</td><td>「只觸發一次」是同帳號跨線路共用，還是每條線路各一次</td><td><span class="prop">預設</span> 同一個玩家帳號只一次</td><td>Milu／後端</td></tr>
+<tr><td>5</td><td>前一版 icon 累積與搖動的規格、素材、搖動長度與間隔</td><td>沿用前一版</td><td>遊戲組</td></tr>
+<tr><td>6</td><td>FREE SPIN 卡局目前是否已經不算進寶箱累積押注</td><td>本版規定不算</td><td>後端</td></tr>
+<tr><td>7</td><td>卡片 14 天到期是從領卡時間還是可用時間開始算</td><td>照現行做法</td><td>後端</td></tr>
+<tr><td>8</td><td>AWC 線路：這次優化是否需提前 1 個月通知；PB10 上線時程</td><td>跟 PB10 一起上新版</td><td>Milu／AWC（Noon）／Tech 群組</td></tr>
+<tr><td>9</td><td>各職能工時</td><td>見 <a href="#cost">初估</a></td><td>各職能</td></tr>
+<tr><td>10</td><td>最大獎卡隔天回來使用比例的基準、觀察期</td><td>—</td><td>數據組</td></tr>
+</tbody></table>
+</section>
+</main></div>
+
+<!-- ═════════ 09 修改紀錄 ═════════ -->
+<div class="page" id="log" data-tab="log"><nav class="rail"><a href="#revlog"><span class="n">01</span>修改紀錄</a></nav><main class="main">
+<section class="section" id="revlog"><div class="section-head"><span class="section-num">01</span><h2>修改紀錄</h2></div>
+<div class="revlog"><table><thead><tr><th>版本</th><th>日期</th><th>修改者</th><th>內容</th></tr></thead><tbody>
+<tr class="hl-row"><td>V1.0 草稿</td><td>2026-11-30</td><td>Milu</td><td>依 AWC Daily Lucky Chest 活動成效簡報（資料截至 11/25）建立。範圍：A1 結算畫面、A2 小獎卡文案、A4 左上 icon（沿用前一版累積與搖動）、A7 FREE SPIN 卡引導教學（只教學、每人一次）、除最大獎外卡片領到就能用、FREE SPIN 卡局不算累積押注。目標採兩段式：抽寶箱比例第一波 45～50%、第二波 70%；用卡比例 60% 以上。</td></tr>
+</tbody></table></div>
+</section>
+</main></div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{ var th=localStorage.getItem('spec-theme'); if(th) root.setAttribute('data-theme',th); }catch(e){}
+  var tb=document.getElementById('theme-btn');
+  if(tb) tb.addEventListener('click',function(){
+    var dark = root.getAttribute('data-theme')==='dark' || (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{ localStorage.setItem('spec-theme',next); }catch(e){}
+  });
+  var pages=[].slice.call(document.querySelectorAll('.page'));
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function show(tid){
+    pages.forEach(function(p){ p.hidden = p.dataset.tab !== tid; });
+    tabs.forEach(function(t){ t.classList.toggle('on', t.dataset.tab === tid); });
+    document.body.classList.toggle('at-home', tid === 'home');
+    var on=document.querySelector('.tab.on'); if(on&&on.parentNode) on.parentNode.scrollLeft=Math.max(0,on.offsetLeft-40);
+  }
+  function go(id,push){
+    var el = id ? document.getElementById(id) : null;
+    if(!el){ show(document.getElementById('home')?'home':pages[0].dataset.tab); window.scrollTo(0,0); return; }
+    if(el.classList.contains('page')){ show(id); window.scrollTo(0,0); }
+    else{
+      var pg=el.closest('.page'); if(pg) show(pg.dataset.tab);
+      var d=el.closest('details'); if(d) d.open=true;
+      requestAnimationFrame(function(){ el.scrollIntoView({block:'start'}); });
+    }
+    if(push){ try{ history.replaceState(null,'','#'+id); }catch(e){} }
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="#"]');
+    if(!a){ var card=e.target.closest&&e.target.closest('[data-go]'); if(card) go(card.dataset.go,true); return; }
+    e.preventDefault(); go(decodeURIComponent(a.getAttribute('href').slice(1)),true);
+  });
+  window.addEventListener('hashchange',function(){ var h=''; try{ h=decodeURIComponent(location.hash.slice(1)); }catch(e){} go(h,false); });
+  var start=''; try{ start=decodeURIComponent(location.hash.slice(1)); }catch(e){} go(start,false);
+  // 幣別頁籤（後台數值表）
+  window.switchTab=function(btn,id){
+    var bar=btn.closest('.tab-bar'); bar.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active'); var c=bar.parentElement;
+    c.querySelectorAll(':scope > .tab-content').forEach(function(x){x.classList.remove('active');});
+    var t=document.getElementById('tab-'+id); if(t) t.classList.add('active');
+  };
+  // 點圖放大
+  var ov=document.createElement('div'); ov.className='lb-overlay';
+  ov.innerHTML='<button class="lb-close" aria-label="關閉">✕</button><img class="lb-img" alt=""><div class="lb-hint">點背景或 ✕ 關閉 · ESC 也可關閉</div>';
+  document.body.appendChild(ov); var img=ov.querySelector('.lb-img');
+  function close(){ ov.classList.remove('on'); }
+  ov.addEventListener('click',function(e){ if(e.target!==img) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  document.querySelectorAll('.shot-frame img').forEach(function(el){ el.addEventListener('click',function(){ img.src=el.src; img.alt=el.alt||''; ov.classList.add('on'); }); });
+})();
+</script>
+</body>
+</html>
