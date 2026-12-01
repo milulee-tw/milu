@@ -304,11 +304,21 @@
   .g-skip{ font-size:12px; color:#b9b3a3; padding:4px 10px; }
   .g-next{ display:inline-block; font-size:12px; font-weight:700; background:#E92B0D; color:#fff; border-radius:999px; padding:4px 14px; }
   .end-box{ display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; background:#201e27; border-radius:12px; padding:16px 10px; }
+  .gd{ position:relative; }
+  .gd-top{ position:relative; height:44px; margin-bottom:8px; }
+  .gd-bag{ position:absolute; left:4px; top:2px; width:40px; height:40px; border-radius:10px; display:grid; place-items:center; font-size:20px; background:#2a2833; }
+  .gd-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:6px; border-radius:12px; background:#201e27; }
+  .gd-grid > div{ aspect-ratio:1/1; border-radius:8px; background:#3a2a10; opacity:.35; display:grid; place-items:center; font-size:18px; }
+  .gd-grid.gd-hole > div, .gd-grid > .gd-hole{ opacity:1; background:linear-gradient(160deg,#7a4e1d,#4a2d0e); }
+  .gd-hole{ outline:2px solid #ffd36b; outline-offset:2px; box-shadow:0 0 0 4px rgba(255,211,107,.18); position:relative; z-index:1; }
+  .gd-tip{ position:absolute; background:#fff; color:#16151c; font-size:12.5px; font-weight:700; border-radius:8px; padding:5px 9px; white-space:nowrap; }
+  .gd-tip-b{ position:static; display:inline-block; margin-top:10px; }
+  .mock.gd::before{ content:""; position:absolute; inset:0; border-radius:16px; background:rgba(0,0,0,.25); pointer-events:none; }
 </style>
 </head>
 <body>
 <header class="head">
-  <div class="topstrip"><a class="topstrip-name" href="#home">抽寶箱成效優化 規格書</a><span class="topstrip-ver">V1.0 草稿</span><span class="topstrip-sep">·</span><span style="color:var(--ink-faint);font-size:13px;">Milu</span><span class="topstrip-date">2026-11-30</span><button class="theme-btn" id="theme-btn" type="button">亮／暗</button></div>
+  <div class="topstrip"><a class="topstrip-name" href="#home">抽寶箱成效優化 規格書</a><span class="topstrip-ver">V1.0 草稿</span><span class="topstrip-sep">·</span><span style="color:var(--ink-faint);font-size:13px;">Milu</span><span class="topstrip-date">2026-12-01</span><button class="theme-btn" id="theme-btn" type="button">亮／暗</button></div>
   <nav class="tabbar" role="tablist"><a class="tab tab-home" href="#home" data-tab="home">⌂ 首頁</a><a class="tab" href="#overview" data-tab="overview">總覽</a><a class="tab" href="#rules" data-tab="rules">流程與規則</a><a class="tab" href="#player" data-tab="player">玩家畫面</a><a class="tab" href="#tasks" data-tab="tasks">開發 Task 與成本</a><a class="tab" href="#kpi" data-tab="kpi">成效指標</a><a class="tab" href="#plans" data-tab="plans">最小 vs 完整</a><a class="tab" href="#events" data-tab="events">事件紀錄</a><a class="tab" href="#openq" data-tab="openq">待確認</a><a class="tab" href="#log" data-tab="log">修改紀錄</a></nav>
 </header>
 
@@ -316,12 +326,12 @@
 <div class="page landing" id="home" data-tab="home"><main class="lmain">
 <div class="cover"><div class="cover-tag">CRM · 抽寶箱 · 成效優化</div><h1>抽寶箱成效優化</h1>
 <p class="cover-purpose">AWC 線路 11/18～11/20 的抽寶箱活動顯示兩個問題：<b>能抽沒抽</b>（達標玩家只有 29.1% 去抽寶箱）、<b>有卡沒用</b>（領卡玩家只有 14% 用過 FREE SPIN 卡）。本規格只處理這兩個問題：把玩家帶回寶箱、讓玩家第一次就學會用卡。本文件獨立於抽寶箱原規格書，原規格未提到的部分一律照原規格。</p>
-<div class="meta"><div><span>類型</span>既有功能優化（玩家端）</div><div><span>版本</span>V1.0（草稿）</div><div><span>日期</span>2026-11-30</div><div><span>作者</span>Milu</div><div><span>平台</span>Force / Combo Gaming</div><div><span>依據</span>Daily Lucky Chest 活動成效簡報（資料截至 11/25）</div></div>
+<div class="meta"><div><span>類型</span>既有功能優化（玩家端）</div><div><span>版本</span>V1.0（草稿）</div><div><span>日期</span>2026-12-01</div><div><span>作者</span>Milu</div><div><span>平台</span>Force / Combo Gaming</div><div><span>依據</span>Daily Lucky Chest 活動成效簡報（資料截至 11/25）</div></div>
 </div>
 <div class="callout warn" style="max-width:860px;margin-bottom:28px;"><strong>範圍提醒：</strong>本版只做 4 項畫面優化（結算畫面、小獎卡文案、左上 icon、FREE SPIN 卡引導教學）＋1 項規則調整（除最大獎外，FREE SPIN 卡領到就能用）。其他討論過的項目列在 <a href="#compare">最小 vs 完整</a>，本版不做。</div>
 <div class="lcards">
 <div class="lcard" data-go="overview"><a class="lcard-h" href="#overview"><span class="ln">01</span>總覽</a><p class="ldesc">為什麼要優化、決策關係人、Story、本版做與不做。</p><ul><li><a href="#purpose">目的與背景</a></li><li><a href="#stories">Story</a></li><li><a href="#scope">做／不做</a></li></ul></div>
-<div class="lcard" data-go="rules"><a class="lcard-h" href="#rules"><span class="ln">02</span>流程與規則</a><p class="ldesc">運作流程圖、卡片可用時間、引導觸發規則、異常狀態。</p><ul><li><a href="#sysflow">運作流程</a></li><li><a href="#card-rules">卡片可用時間</a></li><li><a href="#guide-rules">引導觸發規則</a></li><li><a href="#edge">異常狀態</a></li></ul></div>
+<div class="lcard" data-go="rules"><a class="lcard-h" href="#rules"><span class="ln">02</span>流程與規則</a><p class="ldesc">運作流程圖、卡片可用時間、引導觸發規則、引導通用規則、異常狀態。</p><ul><li><a href="#sysflow">運作流程</a></li><li><a href="#card-rules">卡片可用時間</a></li><li><a href="#guide-rules">引導觸發規則</a></li><li><a href="#guide-std">引導通用規則</a></li><li><a href="#edge">異常狀態</a></li></ul></div>
 <div class="lcard" data-go="player"><a class="lcard-h" href="#player"><span class="ln">03</span>玩家畫面</a><p class="ldesc">左上 icon、翻到小獎卡的文案、FREE SPIN 卡引導教學、結算畫面。</p><ul><li><a href="#ui-icon">A4 左上 icon</a></li><li><a href="#ui-copy">A2 小獎卡文案</a></li><li><a href="#ui-guide">A7 引導教學</a></li><li><a href="#ui-end">A1 結算畫面</a></li></ul></div>
 <div class="lcard" data-go="tasks"><a class="lcard-h" href="#tasks"><span class="ln">04</span>開發 Task 與成本</a><p class="ldesc">各職能工作項目（基礎建設另外標示）、人力與獎勵成本。</p><ul><li><a href="#task-list">Task 列表</a></li><li><a href="#cost">成本評估</a></li></ul></div>
 <div class="lcard" data-go="kpi"><a class="lcard-h" href="#kpi"><span class="ln">05</span>成效指標</a><p class="ldesc">怎樣算成功：兩段式目標與守門指標。</p><ul><li><a href="#kpi-main">指標</a></li></ul></div>
@@ -402,7 +412,7 @@
 </main></div>
 
 <!-- ═════════ 02 流程與規則 ═════════ -->
-<div class="page" id="rules" data-tab="rules"><nav class="rail"><a href="#sysflow"><span class="n">01</span>運作流程</a><a href="#card-rules"><span class="n">02</span>卡片可用時間</a><a href="#guide-rules"><span class="n">03</span>引導觸發規則</a><a href="#edge"><span class="n">04</span>異常狀態</a></nav><main class="main">
+<div class="page" id="rules" data-tab="rules"><nav class="rail"><a href="#sysflow"><span class="n">01</span>運作流程</a><a href="#card-rules"><span class="n">02</span>卡片可用時間</a><a href="#guide-rules"><span class="n">03</span>引導觸發規則</a><a href="#guide-std"><span class="n">04</span>引導通用規則</a><a href="#edge"><span class="n">05</span>異常狀態</a></nav><main class="main">
 <section class="section" id="sysflow"><div class="section-head"><span class="section-num">01</span><h2>運作流程</h2></div><p class="section-dek">橘框是本次新增或修改的步驟，其他步驟照原規格。</p>
 <div class="flow-v">
 <div class="flow-step"><div class="flow-step-num">STEP 1</div><div class="flow-step-title">玩家押注，累積押注進度</div><div class="flow-step-desc">用 FREE SPIN 卡轉的局不算。</div></div>
@@ -438,15 +448,27 @@
 <tr><td style="width:160px"><strong>觸發條件</strong></td><td>玩家第一次翻到「現在就能用」的 FREE SPIN 卡（小獎卡或 2 單位卡），在該次翻牌演出結束後觸發。</td></tr>
 <tr><td><strong>次數</strong></td><td>每位玩家只觸發一次；記錄存在後端，換裝置不會重跳。</td></tr>
 <tr><td><strong>不觸發</strong></td><td>翻到現金或最大獎卡時不觸發，等到第一次翻到現在就能用的卡才觸發。</td></tr>
-<tr><td><strong>內容</strong></td><td>4 步：卡放進背包 → 這張卡現在就能用 → 最大獎卡要隔天 00:00 才能用 → 用卡會跳到卡片指定的遊戲。畫面見 <a href="#ui-guide">A7</a>。</td></tr>
-<tr><td><strong>結束</strong></td><td>按最後一步的「我知道了」，或按「略過」，都算看過，之後不再觸發。</td></tr>
+<tr><td><strong>內容</strong></td><td>2 步，每步框 2 個重點：① 現在就能用、卡收在背包 → ② 點「使用」會跳到該遊戲、最大獎卡明天 00:00 起可用。畫面見 <a href="#ui-guide">A7</a>。</td></tr>
+<tr><td><strong>結束</strong></td><td>沒有略過鈕。按第 2 步的「我知道了」才算看過，之後不再觸發。</td></tr>
 <tr><td><strong>看過之後</strong></td><td>再翻到現在就能用的卡，只顯示 <a href="#ui-copy">A2 文案</a>。</td></tr>
 </tbody></table>
 </section>
 
-<section class="section" id="edge"><div class="section-head"><span class="section-num">04</span><h2>異常狀態</h2></div><p class="section-dek">預設處理方式，有不同意見請在待確認標註。</p>
+<section class="section" id="guide-std"><div class="section-head"><span class="section-num">04</span><h2>引導通用規則</h2></div><p class="section-dek">本功能與之後所有功能的引導教學，一律照這個規則做。</p>
+<table class="spec-table"><tbody>
+<tr><td style="width:160px"><strong>步數</strong></td><td>最多 2 步。</td></tr>
+<tr><td><strong>每步重點</strong></td><td>一個畫面最多框 1～2 個重點。</td></tr>
+<tr><td><strong>呈現方式</strong></td><td>整個畫面壓暗，只把要說明的位置框出來（亮出來），說明文字貼在框旁邊。</td></tr>
+<tr><td><strong>文字</strong></td><td>每個框一句話，中文盡量 12 個字以內，不寫第二句。</td></tr>
+<tr><td><strong>按鈕</strong></td><td>第 1 步「下一步」、第 2 步「我知道了」；不放略過鈕。只有 1 步時直接用「我知道了」。</td></tr>
+<tr><td><strong>次數</strong></td><td>同一個引導，每位玩家只出現一次，紀錄存在後端。</td></tr>
+<tr><td><strong>只說明</strong></td><td>引導只說明，不替玩家操作（不自動打開其他畫面、不自動使用道具）。</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="edge"><div class="section-head"><span class="section-num">05</span><h2>異常狀態</h2></div><p class="section-dek">預設處理方式，有不同意見請在待確認標註。</p>
 <table class="spec-table"><thead><tr><th style="width:36px">#</th><th>情況</th><th>處理方式</th></tr></thead><tbody>
-<tr><td>1</td><td>引導進行中斷線、關閉遊戲或重新整理</td><td>沒按完也沒按略過，不算看過；下次翻到現在就能用的卡時重新觸發。</td></tr>
+<tr><td>1</td><td>引導進行中斷線、關閉遊戲或重新整理</td><td>沒按到「我知道了」，不算看過；下次翻到現在就能用的卡時重新觸發。</td></tr>
 <tr><td>2</td><td>引導進行中，寶箱進入每日重置時間</td><td>引導照常走完；結束後寶箱照原規格重置。</td></tr>
 <tr><td>3</td><td>同一次翻牌後，玩家很快連續翻下一格</td><td>引導期間寶箱格子不能點，引導結束才能繼續翻。</td></tr>
 <tr><td>4</td><td>寫入「已看過」失敗</td><td>前端照常結束引導；下次再觸發時以後端紀錄為準（最多多看一次，不影響派獎）。</td></tr>
@@ -484,16 +506,24 @@
 <div><div class="rd-label">文案</div><ul class="rd-list"><li>見 <a href="#ui-copytable">文案總表</a> C1。</li></ul></div></div></div>
 </section>
 
-<section class="section" id="ui-guide"><div class="section-head"><span class="section-num">03</span><h2>A7 FREE SPIN 卡引導教學</h2></div><p class="section-dek">半透明遮罩＋聚光框，一步一步說明。只教學，不帶玩家去用卡。</p>
+<section class="section" id="ui-guide"><div class="section-head"><span class="section-num">03</span><h2>A7 FREE SPIN 卡引導教學</h2></div><p class="section-dek">2 步完成：畫面壓暗、框出重點、每個框一句話。全部在寶箱畫面完成，不打開背包、不帶玩家去用卡。依 <a href="#guide-std">引導通用規則</a>。</p>
 <div class="info-grid-2">
-<div class="info-card"><div class="mock" style="max-width:300px;"><div class="g-step">STEP 1 / 4</div><div class="g-row"><span class="g-spot">🎒</span><div>FREE SPIN 卡已經放進<b>背包</b>，點這裡就能找到。</div></div><div class="g-btns"><span class="g-skip">略過</span><span class="g-next">下一步</span></div></div><div class="info-card-desc" style="margin-top:8px;">聚光框框住背包入口；卡片圖示從寶箱飛進背包。</div></div>
-<div class="info-card"><div class="mock" style="max-width:300px;"><div class="g-step">STEP 2 / 4</div><div class="g-row"><span class="g-spot">🎟</span><div>這張卡<b>現在就能用</b>，不用等到明天。</div></div><div class="g-btns"><span class="g-skip">略過</span><span class="g-next">下一步</span></div></div><div class="info-card-desc" style="margin-top:8px;">顯示剛拿到的那張卡（面額、局數）。</div></div>
-<div class="info-card"><div class="mock" style="max-width:300px;"><div class="g-step">STEP 3 / 4</div><div class="g-row"><span class="g-spot">👑</span><div>翻到<b>最大獎卡</b>時，卡會先存進背包，<b>隔天 00:00</b> 起才能用。</div></div><div class="g-btns"><span class="g-skip">略過</span><span class="g-next">下一步</span></div></div><div class="info-card-desc" style="margin-top:8px;">顯示最大獎卡的圖示，讓玩家記得隔天回來。</div></div>
-<div class="info-card"><div class="mock" style="max-width:300px;"><div class="g-step">STEP 4 / 4</div><div class="g-row"><span class="g-spot">↗</span><div>在背包點<b>使用</b>後，會跳到這張卡指定的遊戲開始轉。</div></div><div class="g-btns"><span class="g-next">我知道了</span></div></div><div class="info-card-desc" style="margin-top:8px;">最後一步沒有略過鈕；按「我知道了」結束，回到寶箱。</div></div>
+<div class="info-card"><div class="mock gd" style="max-width:340px;">
+  <div class="gd-top"><span class="gd-bag gd-hole">🎒</span><span class="gd-tip" style="left:58px;top:6px;"><span class="mbadge" style="position:static;display:inline-grid;margin-right:4px;">1</span>卡收在這裡</span></div>
+  <div class="gd-grid"><div class="gd-hole gd-card">🎟</div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="gd-tip gd-tip-b"><span class="mbadge" style="position:static;display:inline-grid;margin-right:4px;">2</span>現在就能用</div>
+  <div class="g-btns"><span class="g-next">下一步</span></div>
+</div><div class="info-card-title" style="margin-top:8px;">STEP 1 / 2</div><div class="info-card-desc">框 ①：背包入口。框 ②：剛翻到的那張卡。</div></div>
+<div class="info-card"><div class="mock gd" style="max-width:340px;">
+  <div class="gd-top"><span class="gd-bag gd-hole">🎒</span><span class="gd-tip" style="left:58px;top:6px;"><span class="mbadge" style="position:static;display:inline-grid;margin-right:4px;">1</span>點「使用」會跳到該遊戲</span></div>
+  <div class="gd-grid gd-hole"><div>👑</div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="gd-tip gd-tip-b"><span class="mbadge" style="position:static;display:inline-grid;margin-right:4px;">2</span>最大獎卡明天 00:00 起可用</div>
+  <div class="g-btns"><span class="g-next">我知道了</span></div>
+</div><div class="info-card-title" style="margin-top:8px;">STEP 2 / 2</div><div class="info-card-desc">框 ①：背包入口（同位置）。框 ②：整個 9 格區，最大獎卡從這裡翻出來。</div></div>
 </div>
 <div class="region-detail" id="ui-guide-d"><h4><span class="region-td">A7</span>引導教學<span class="rd-func">讓玩家第一次拿卡就知道卡在哪、什麼時候能用、怎麼用</span></h4><div class="rd-cols">
-<div><div class="rd-label">規則</div><ul class="rd-list"><li>觸發與次數見 <a href="#guide-rules">引導觸發規則</a>。</li><li>引導期間寶箱格子不能點，遊戲畫面被遮罩蓋住。</li><li>STEP 1～3 可按「略過」，略過也算看過。</li><li>不提供「去用卡」按鈕；玩家結束引導後自己決定要不要去背包。</li></ul></div>
-<div><div class="rd-label">異常</div><ul class="rd-list"><li>中斷（斷線、關閉、重新整理）：不算看過，下次再觸發。</li><li>背包入口不在畫面上（例如視窗太小被收起）：STEP 1 改框住選單按鈕 <span class="tbd">待前端確認入口位置</span>。</li></ul></div></div></div>
+<div><div class="rd-label">規則</div><ul class="rd-list"><li>觸發與次數見 <a href="#guide-rules">引導觸發規則</a>。</li><li>畫面壓暗，只亮出框住的位置；說明文字貼在框旁。</li><li>引導期間寶箱格子不能點。</li><li>沒有略過鈕；按「我知道了」結束並回到寶箱。</li><li>不提供「去用卡」按鈕，也不自動打開背包。</li></ul></div>
+<div><div class="rd-label">異常</div><ul class="rd-list"><li>中斷（斷線、關閉、重新整理）：不算看過，下次再觸發。</li><li>背包入口不在畫面上（例如視窗太小被收起）：框 ① 改框住選單按鈕 <span class="tbd">待前端確認入口位置</span>。</li></ul></div></div></div>
 </section>
 
 <section class="section" id="ui-end"><div class="section-head"><span class="section-num">04</span><h2>A1 結算畫面</h2></div><p class="section-dek">拿掉會被誤會成「今天結束了」的「Daily limit reached」，依狀態顯示兩種畫面。</p>
@@ -509,11 +539,11 @@
 <section class="section" id="ui-copytable"><div class="section-head"><span class="section-num">05</span><h2>文案總表</h2></div><p class="section-dek">英文為草稿，多國語系 <span class="tbd">待補</span>，最後以多國語系主檔為準。</p>
 <table class="spec-table"><thead><tr><th style="width:52px">代碼</th><th style="width:120px">位置</th><th>中文</th><th>英文（草稿）</th></tr></thead><tbody>
 <tr><td>C1</td><td>A2</td><td>FREE SPIN 卡 × {n} 已放進背包，現在就能用！</td><td>FREE SPIN card × {n} added to your bag — ready to use now!</td></tr>
-<tr><td>C2</td><td>A7 STEP 1</td><td>FREE SPIN 卡已經放進背包，點這裡就能找到。</td><td>Your FREE SPIN card is in your bag. Tap here to find it.</td></tr>
-<tr><td>C3</td><td>A7 STEP 2</td><td>這張卡現在就能用，不用等到明天。</td><td>This card is ready to use now — no need to wait.</td></tr>
-<tr><td>C4</td><td>A7 STEP 3</td><td>翻到最大獎卡時，卡會先存進背包，隔天 00:00 起才能用。</td><td>The Grand Prize card is saved to your bag and can be used from 00:00 tomorrow.</td></tr>
-<tr><td>C5</td><td>A7 STEP 4</td><td>在背包點「使用」後，會跳到這張卡指定的遊戲開始轉。</td><td>Tap "Use" in your bag to jump to the card's game and start spinning.</td></tr>
-<tr><td>C6</td><td>A7 按鈕</td><td>略過／下一步／我知道了</td><td>Skip / Next / Got it</td></tr>
+<tr><td>C2</td><td>A7 STEP 1 框 ①</td><td>卡收在這裡</td><td>Your cards are here</td></tr>
+<tr><td>C3</td><td>A7 STEP 1 框 ②</td><td>現在就能用</td><td>Ready to use now</td></tr>
+<tr><td>C4</td><td>A7 STEP 2 框 ①</td><td>點「使用」會跳到該遊戲</td><td>Tap "Use" to play the card's game</td></tr>
+<tr><td>C5</td><td>A7 STEP 2 框 ②</td><td>最大獎卡明天 00:00 起可用</td><td>Grand Prize card: usable from 00:00 tomorrow</td></tr>
+<tr><td>C6</td><td>A7 按鈕</td><td>下一步／我知道了</td><td>Next / Got it</td></tr>
 <tr><td>C7</td><td>A1 狀態一</td><td>還有 {n} 格可以翻！／開始翻</td><td>{n} chests ready to open! / Open now</td></tr>
 <tr><td>C8</td><td>A1 狀態二</td><td>今天的寶箱都開完了／下次重置：{time}／開啟背包</td><td>All chests opened today / Next reset: {time} / Open bag</td></tr>
 <tr><td>C9</td><td>A4</td><td>再押 {amount} 解鎖下一格</td><td>Bet {amount} more to unlock the next chest</td></tr>
@@ -530,7 +560,7 @@
 <tr><td>3</td><td>確認 FREE SPIN 卡局不算進寶箱累積押注（現行行為檢查）</td><td><span class="tag tag-eng">⚙ 後端</span></td><td>卡片改當天可用前必須確認</td></tr>
 <tr><td>4</td><td>A4 左上 icon：進度外圈、解鎖搖動、發光、角標、全部翻完狀態</td><td><span class="tag tag-opt">🖥 Web 前端</span><span class="tag tag-design">🎨 美術</span></td><td>沿用前一版做法與素材</td></tr>
 <tr><td>5</td><td>A2 翻到現在就能用的卡的提示</td><td><span class="tag tag-opt">🖥 Web 前端</span></td><td></td></tr>
-<tr><td>6</td><td>A7 引導教學：遮罩、聚光框、4 步、略過、中斷處理、讀寫引導紀錄</td><td><span class="tag tag-opt">🖥 Web 前端</span><span class="tag tag-design">🎨 美術</span></td><td>依 Task 2</td></tr>
+<tr><td>6</td><td>A7 引導教學：壓暗遮罩、框出重點、2 步、中斷處理、讀寫引導紀錄</td><td><span class="tag tag-opt">🖥 Web 前端</span><span class="tag tag-design">🎨 美術</span></td><td>依 Task 2</td></tr>
 <tr><td>7</td><td>A1 結算畫面兩種狀態、「開啟背包」按鈕</td><td><span class="tag tag-opt">🖥 Web 前端</span><span class="tag tag-design">🎨 美術</span></td><td>拿掉「Daily limit reached」</td></tr>
 <tr><td>8</td><td>多國語系文案（C1～C9）</td><td><span class="tag tag-pm">📋 企劃&amp;PM</span></td><td>寫回多國語系主檔</td></tr>
 <tr><td>9</td><td>事件紀錄：icon 點擊、引導每一步、結算畫面開啟背包、發卡可用時間</td><td><span class="tag tag-opt">🖥 Web 前端</span><span class="tag tag-eng">⚙ 後端</span><span class="tag tag-data">📊 數據組</span></td><td>icon 點擊目前沒有記錄</td></tr>
@@ -579,7 +609,7 @@
 <div class="callout info"><strong>用卡比例要拆開看：</strong>「當天用掉的卡」看 A7 引導有沒有效；「隔天回來用最大獎卡」看回訪有沒有變差。只看合計，用卡比例會很漂亮，但回訪下降會看不出來。</div>
 <div class="sub-title">軟性指標（觀察用）</div>
 <ul class="rd-list" style="max-width:860px;">
-<li>引導完成率與略過率；略過集中在哪一步。</li>
+<li>引導完成率與中斷率；中斷集中在哪一步。</li>
 <li>玩家用卡跳轉到別的遊戲後，有沒有回到原本的 Combo 遊戲。</li>
 <li>客服是否收到「卡不能用」「找不到卡」類型的反應（應該下降）。</li>
 </ul>
@@ -617,7 +647,7 @@
 <div class="ev"><div class="ev-name">chest_icon_shake</div><div>icon 因格子解鎖而搖動。回答：搖動後多久內點 icon 的比例。</div></div>
 <div class="ev"><div class="ev-name">fs_guide_start</div><div>引導開始，附帶觸發的卡片編號。回答：多少人看到引導。</div></div>
 <div class="ev"><div class="ev-name">fs_guide_step</div><div>進入第幾步。回答：玩家在哪一步離開。</div></div>
-<div class="ev"><div class="ev-name">fs_guide_end</div><div>引導結束，結束方式（完成／略過於第幾步／中斷）。回答：完成率、略過率；看過引導的人用卡比例有沒有比較高。</div></div>
+<div class="ev"><div class="ev-name">fs_guide_end</div><div>引導結束，結束方式（完成／中斷於第幾步）。回答：完成率、中斷率；看過引導的人用卡比例有沒有比較高。</div></div>
 <div class="ev"><div class="ev-name">chest_end_view</div><div>結算畫面出現，附帶狀態（還有 N 格／全部翻完）。回答：A1 狀態一出現後，玩家有沒有回去翻。</div></div>
 <div class="ev"><div class="ev-name">chest_end_bag_click</div><div>在結算畫面點「開啟背包」。回答：翻完之後去背包的比例。</div></div>
 <div class="ev"><div class="ev-name">fs_card_issued（補欄位）</div><div>發卡時記錄卡別與可用時間。回答：當天可用卡與最大獎卡的用卡比例分別是多少。</div></div>
@@ -630,7 +660,7 @@
 <section class="section" id="oq-list"><div class="section-head"><span class="section-num">01</span><h2>待確認事項</h2></div><p class="section-dek">標 <span class="prop">預設</span> 的是規格書先採用的做法，Milu 沒有異議就照做。</p>
 <table class="spec-table"><thead><tr><th style="width:36px">#</th><th>事項</th><th>預設做法</th><th style="width:140px">誰確認</th></tr></thead><tbody>
 <tr><td>1</td><td>A2 文案與 A7 觸發，是否也適用 2 單位卡</td><td><span class="prop">預設</span> 適用。2 單位卡也改成當天可用，狀態相同，提示一致比較不會混淆</td><td>Milu</td></tr>
-<tr><td>2</td><td>引導可以略過，略過算看過；中斷不算看過、下次再觸發</td><td><span class="prop">預設</span> 如左</td><td>Milu</td></tr>
+<tr><td>2</td><td>引導不放略過鈕；中斷不算看過、下次再觸發</td><td>已定案（12/1）</td><td>Milu</td></tr>
 <tr><td>3</td><td>已經用過 FREE SPIN 卡的玩家，是否也觸發引導</td><td><span class="prop">預設</span> 所有人都觸發一次（規則單純）</td><td>Milu</td></tr>
 <tr><td>4</td><td>「只觸發一次」是同帳號跨線路共用，還是每條線路各一次</td><td><span class="prop">預設</span> 同一個玩家帳號只一次</td><td>Milu／後端</td></tr>
 <tr><td>5</td><td>前一版 icon 累積與搖動的規格、素材、搖動長度與間隔</td><td>沿用前一版</td><td>遊戲組</td></tr>
@@ -647,7 +677,8 @@
 <div class="page" id="log" data-tab="log"><nav class="rail"><a href="#revlog"><span class="n">01</span>修改紀錄</a></nav><main class="main">
 <section class="section" id="revlog"><div class="section-head"><span class="section-num">01</span><h2>修改紀錄</h2></div>
 <div class="revlog"><table><thead><tr><th>版本</th><th>日期</th><th>修改者</th><th>內容</th></tr></thead><tbody>
-<tr class="hl-row"><td>V1.0 草稿</td><td>2026-11-30</td><td>Milu</td><td>依 AWC Daily Lucky Chest 活動成效簡報（資料截至 11/25）建立。範圍：A1 結算畫面、A2 小獎卡文案、A4 左上 icon（沿用前一版累積與搖動）、A7 FREE SPIN 卡引導教學（只教學、每人一次）、除最大獎外卡片領到就能用、FREE SPIN 卡局不算累積押注。目標採兩段式：抽寶箱比例第一波 45～50%、第二波 70%；用卡比例 60% 以上。</td></tr>
+<tr class="hl-row"><td>V1.0 草稿</td><td>2026-12-01</td><td>Milu</td><td>A7 引導從 4 步精簡為 2 步：畫面壓暗、每步框 2 個重點、每個框一句話，全部在寶箱畫面完成（方案 A）；拿掉略過鈕；新增「引導通用規則」（之後所有功能的引導都適用）；文案 C2～C6 改為短句。</td></tr>
+<tr><td>V1.0 草稿</td><td>2026-11-30</td><td>Milu</td><td>依 AWC Daily Lucky Chest 活動成效簡報（資料截至 11/25）建立。範圍：A1 結算畫面、A2 小獎卡文案、A4 左上 icon（沿用前一版累積與搖動）、A7 FREE SPIN 卡引導教學（只教學、每人一次）、除最大獎外卡片領到就能用、FREE SPIN 卡局不算累積押注。目標採兩段式：抽寶箱比例第一波 45～50%、第二波 70%；用卡比例 60% 以上。</td></tr>
 </tbody></table></div>
 </section>
 </main></div>
