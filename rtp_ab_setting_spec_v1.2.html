@@ -323,7 +323,7 @@
   <div class="lcard" data-go="events"><a class="lcard-h" href="#events"><span class="ln">04</span>事件紀錄</a><p class="ldesc">要留哪些紀錄、出問題時查哪裡。</p><ul><li><a href="#ev-list">事件紀錄</a></li></ul></div>
   <div class="lcard" data-go="copy"><a class="lcard-h" href="#copy"><span class="ln">05</span>文案</a><p class="ldesc">後台欄位名稱、錯誤提示與確認文案。</p><ul><li><a href="#copy-ui">後台文案</a></li></ul></div>
     <div class="lcard" data-go="log"><a class="lcard-h" href="#log"><span class="ln">07</span>修改紀錄</a><p class="ldesc">各版本修改摘要。</p><ul><li><a href="#revlog">修改紀錄</a></li></ul></div>
-  <div class="lcard" data-go="dev"><a class="lcard-h" href="#dev"><span class="ln">06</span>開發補充</a><p class="ldesc">給工程與 QA：開發前置條件、技術邊界、驗收情境、上線前檢查清單、待確認事項。</p><ul><li><a href="#A1">開發前置條件</a></li><li><a href="#A3">驗收情境</a></li><li><a href="#A5">待確認事項</a></li></ul></div>
+  <div class="lcard" data-go="dev"><a class="lcard-h" href="#dev"><span class="ln">06</span>開發補充</a><p class="ldesc">給工程與 QA：開發前置條件、技術邊界、驗收情境、上線前檢查清單、定案事項。</p><ul><li><a href="#A1">開發前置條件</a></li><li><a href="#A3">驗收情境</a></li><li><a href="#A5">定案事項</a></li></ul></div>
 </div>
 </main></div>
 
@@ -380,7 +380,7 @@
 <li>預約時間生效</li>
 </ul></div>
 </div>
-<div class="callout info">技術做法、驗收情境與待確認事項放在 <a href="#dev">開發補充</a> 分頁。</div>
+<div class="callout info">技術做法、驗收情境與定案事項放在 <a href="#dev">開發補充</a> 分頁。</div>
 </section>
 </main></div>
 
@@ -450,7 +450,7 @@
 <section class="section" id="common-rule"><div class="section-head"><span class="section-num">05</span><h2>共用規則</h2></div>
 <p class="section-dek">整個功能都適用的規則。</p>
 <table class="spec-table"><thead><tr><th style="width:170px">項目</th><th>規則</th></tr></thead><tbody>
-<tr><td><strong>生效時間</strong></td><td>存檔成功後，玩家的<b>下一局</b>開始套用新設定。</td></tr>
+<tr><td><strong>生效時間</strong></td><td>存檔成功後，玩家的<b>下一局</b>開始套用新設定。Free Game 進行中不換表（見 <a href="#cross-edge">跨畫面異常狀態</a>）。</td></tr>
 <tr><td><strong>設定單位</strong></td><td>一條線路 × 一款遊戲 一組設定。一次只能編輯、儲存一款遊戲。</td></tr>
 <tr><td><strong>權限</strong></td><td>看得到這個頁面的帳號就能修改，不另分查看與修改權限。</td></tr>
 <tr><td><strong>機率表選項</strong></td><td>下拉選單只列出<b>這款遊戲</b>的機率表，每個選項顯示「機率表名稱＋標示 RTP」。</td></tr>
@@ -461,9 +461,9 @@
 <section class="section" id="cross-edge"><div class="section-head"><span class="section-num">06</span><h2>跨畫面異常狀態</h2></div>
 <p class="section-dek">牽涉後台設定與玩家遊戲兩端的狀況。</p>
 <table class="spec-table"><thead><tr><th>狀況</th><th>系統怎麼處理</th><th>營運／玩家看到什麼</th></tr></thead><tbody>
-<tr><td>玩家正在 Free Game 中，營運改了設定</td><td><b>待確認</b>：依「下一局生效」原則，可能在 Free Game 進行中換機率表。建議 Free Game 整段結束後才換，見 <a href="#A5">待確認 Q1</a>。</td><td>玩家無感。</td></tr>
+<tr><td>玩家正在 Free Game 中，營運改了設定</td><td>玩家觸發 Free Game 時結果就已決定，進行中改設定不影響這一段 Free Game；新設定從之後的下一局開始套用（見 <a href="#A5">定案 Q1</a>）。</td><td>玩家無感。</td></tr>
 <tr><td>AB Testing 由開改關</td><td>B 群玩家下一局起跑 A 群設定；B 群設定值保留。</td><td>營運：列表 B 群欄位顯示「—」。</td></tr>
-<tr><td>設定中用到的機率表被機率組下架或刪除</td><td>該遊戲在列表標示警告，編輯時必須重選。遊戲端怎麼處理見 <a href="#A5">待確認 Q2</a>。</td><td>營運：列表顯示 ⚠ 機率表已失效。</td></tr>
+<tr><td>設定中用到的機率表被機率組下架或刪除</td><td>遊戲端改用 A 群預設機率表；A 群預設機率表也失效時，改用遊戲的出廠機率表，並發出錯誤通知。後台列表標示警告，編輯時必須重選（見 <a href="#A5">定案 Q2</a>）。</td><td>營運：列表顯示 ⚠ 機率表已失效，並收到錯誤通知。</td></tr>
 <tr><td>存檔時連線失敗</td><td>不寫入任何變更，維持舊設定。</td><td>營運：提示「儲存失敗，設定未變更，請再試一次」，編輯內容保留在面板上。</td></tr>
 </tbody></table>
 </section>
@@ -597,7 +597,7 @@
 <p class="section-dek">要留下哪些紀錄、為了回答什麼問題。紀錄的欄位格式由開發決定。</p>
 <div class="ev-box">
 <div class="ev"><div class="ev-name">設定變更紀錄（新增）</div><div>誰、什麼時間、哪條線路哪款遊戲、每個欄位改前改後——RTP 異常或「是誰改的」時查這裡；也是 <a href="#pg-oplog">操作紀錄</a> 畫面的資料來源。</div></div>
-<div class="ev"><div class="ev-name">每局機率紀錄（既有）</div><div>這一局玩家的組別、實際使用的機率表——AB Testing 分析、對帳與「這局為什麼這樣開」時查這裡。DB log 已有，本版不用新做；需確認有記到「調整機率時實際抽到高表還是低表」，見 <a href="#A5">待確認 Q3</a>。</div></div>
+<div class="ev"><div class="ev-name">每局機率紀錄</div><div>每一筆注單的 data log 都要記錄這一局玩家的組別與實際使用的機率表（有勾調整機率時，記實際抽到的高表或低表）——AB Testing 分析、對帳與「這局為什麼這樣開」時查這裡（見 <a href="#A5">定案 Q3</a>）。</div></div>
 </div>
 </section>
 </main></div>
@@ -636,13 +636,13 @@
 </main></div>
 
 <!-- ================= 開發補充 ================= -->
-<div class="page" id="dev" data-tab="dev"><nav class="rail"><a href="#A1"><span class="n">A1</span>開發前置條件</a><a href="#A2"><span class="n">A2</span>技術邊界</a><a href="#A3"><span class="n">A3</span>驗收情境</a><a href="#A4"><span class="n">A4</span>上線前檢查清單</a><a href="#A5"><span class="n">A5</span>待確認事項</a></nav><main class="main">
+<div class="page" id="dev" data-tab="dev"><nav class="rail"><a href="#A1"><span class="n">A1</span>開發前置條件</a><a href="#A2"><span class="n">A2</span>技術邊界</a><a href="#A3"><span class="n">A3</span>驗收情境</a><a href="#A4"><span class="n">A4</span>上線前檢查清單</a><a href="#A5"><span class="n">A5</span>定案事項</a></nav><main class="main">
 <div class="callout info">這一頁給工程與 QA，是前面各分頁的技術補充。內容衝突時以前面分頁為準。</div>
 
 <section class="section" id="A1"><div class="section-head"><span class="section-num">A1</span><h2>開發前置條件（基礎建設）</h2></div>
 <p class="section-dek">這幾項沒先做，後面的頁面與套用邏輯都會卡住。</p>
 <table class="spec-table"><thead><tr><th>🏗 項目</th><th>要做到什麼</th><th>沒先做會卡什麼</th></tr></thead><tbody>
-<tr><td><strong>機率表清單</strong></td><td>後台可以依「遊戲」取得機率表清單：名稱、標示 RTP、是否可用。</td><td>所有下拉選單做不出來。</td></tr>
+<tr><td><strong>機率表清單</strong></td><td>後台可以依「遊戲」取得機率表清單：名稱、標示 RTP、是否可用。後端上架新的機率表後，下拉選單就會出現（見 <a href="#A5">定案 Q4</a>）。</td><td>所有下拉選單做不出來。</td></tr>
 <tr><td><strong>機率表標示 RTP 驗證</strong></td><td>每套機率表的標示 RTP 與快測實跑一致（接續 ClickUp〈[SLOT]多機率版本遊戲_後端_現行RTP盤點〉）。</td><td>調整機率算出來的比例是錯的，目標 RTP 不準。</td></tr>
 <tr><td><strong>設定的儲存與即時讀取</strong></td><td>線路 × 遊戲設定存下來後，遊戲端在玩家下一局就讀得到最新值（若有快取，存檔時要同步更新）。</td><td>「下一局生效」做不到，營運改了看不到效果。</td></tr>
 </tbody></table>
@@ -656,7 +656,7 @@
 <tr><td><strong>後端再檢查</strong></td><td>存檔時後端重做一次主文件所有防呆檢查（必填、高低不同、高 &gt; 低、目標在範圍內、兩位小數、機率表屬於該遊戲且可用），不合格就拒絕並回傳原因。</td></tr>
 <tr><td><strong>同時編輯</strong></td><td>存檔時比對「打開面板時的版本」與「目前版本」，不同就拒絕。</td></tr>
 <tr><td><strong>重複送出</strong></td><td>同一次確認只能寫入一次。</td></tr>
-<tr><td><strong>每局紀錄</strong></td><td>沿用既有 DB log；不新增後台注單欄位。</td></tr>
+<tr><td><strong>每局紀錄</strong></td><td>每一筆注單的 data log 都記錄這一局使用的機率表；不新增後台注單欄位。</td></tr>
 </tbody></table>
 </section>
 
@@ -679,6 +679,8 @@
 <tr><td>AB 關閉</td><td>上一情境之後</td><td>關閉 AB 並存檔</td><td>雙數號玩家下一局起改用 A 群設定</td></tr>
 <tr><td>調整機率比例</td><td>高 98、低 94、目標 96.50</td><td>快測 10 萬局以上</td><td>用高表約 62.5%、低表約 37.5%；實跑 RTP 接近 96.50%（需人工判讀誤差）</td></tr>
 <tr><td>取消調整機率</td><td>上一情境之後</td><td>取消勾選並存檔</td><td>下一局起只用預設機率表</td></tr>
+<tr><td>Free Game 中改設定</td><td>玩家觸發 Free Game</td><td>Free Game 進行中營運改設定並存檔</td><td>這一段 Free Game 結果不受影響；結束後的下一局起套用新設定</td></tr>
+<tr><td>機率表失效</td><td>A 群用的機率表被下架</td><td>玩家繼續遊戲</td><td>改用 A 群預設機率表（也失效時用出廠機率表），並發出錯誤通知</td></tr>
 </tbody></table>
 </section>
 
@@ -697,13 +699,13 @@
 </tbody></table>
 </section>
 
-<section class="section" id="A5"><div class="section-head"><span class="section-num">A5</span><h2>待確認事項</h2></div>
-<p class="section-dek">需要 Milu 或工程確認後補進主文件。</p>
-<table class="spec-table"><thead><tr><th style="width:50px">#</th><th>問題</th><th>建議</th><th style="width:110px">確認對象</th></tr></thead><tbody>
-<tr><td>Q1</td><td>玩家在 Free Game 中，營運改了設定，Free Game 剩下的局數要不要換機率表？</td><td>Free Game 整段結束後才換，避免同一段 Free Game 用到兩套機率表。</td><td>Milu、後端</td></tr>
-<tr><td>Q2</td><td>設定中的機率表被下架後，遊戲端要怎麼跑？</td><td>改用 A 群預設機率表；若也失效則用遊戲的出廠機率表，並通知營運。</td><td>Milu、機率組</td></tr>
-<tr><td>Q3</td><td>既有 DB log 是否已記錄「調整機率時實際抽到高表或低表」？</td><td>若沒有，本版補上，否則無法驗證比例。</td><td>後端</td></tr>
-<tr><td>Q4</td><td>機率表清單由誰維護、新增機率表後多久會出現在下拉選單？</td><td>機率組上架即出現。</td><td>機率組、後端</td></tr>
+<section class="section" id="A5"><div class="section-head"><span class="section-num">A5</span><h2>定案事項</h2></div>
+<p class="section-dek">原本的待確認事項，2026-12-04 Milu 定案，內容已寫進前面各分頁。</p>
+<table class="spec-table"><thead><tr><th style="width:50px">#</th><th>問題</th><th>定案</th></tr></thead><tbody>
+<tr><td>Q1</td><td>玩家在 Free Game 中，營運改了設定，Free Game 剩下的局數要不要換機率表？</td><td>不換。玩家觸發 Free Game 時結果就已決定，中途改設定不影響。</td></tr>
+<tr><td>Q2</td><td>設定中的機率表被下架後，遊戲端要怎麼跑？</td><td>改用 A 群預設機率表；若也失效則用遊戲的出廠機率表，並發出錯誤通知。</td></tr>
+<tr><td>Q3</td><td>DB log 是否記錄「調整機率時實際抽到高表或低表」？</td><td>每一筆注單的 data log 都要記錄這一局使用的機率表。</td></tr>
+<tr><td>Q4</td><td>機率表清單由誰維護、新增機率表後多久會出現在下拉選單？</td><td>後端上架新的機率表後，就會出現在下拉選單。</td></tr>
 </tbody></table>
 </section>
 </main></div>
@@ -713,7 +715,8 @@
 <section class="section" id="revlog"><div class="section-head"><span class="section-num">01</span><h2>修改紀錄</h2></div>
 <p class="section-dek">最新在最上方。</p>
 <table class="spec-table"><thead><tr><th>修改日期</th><th>版號</th><th>修改章節</th><th>修改摘要</th></tr></thead><tbody>
-<tr class="hl-row"><td>2026-12-02</td><td>V1.2</td><td>後台設定頁</td><td>示意線框全部換成原型 v1 截圖並加紅框標號：遊戲列表、編輯面板（含 AB 關閉、錯誤提示範例）、儲存確認視窗、操作紀錄；確認視窗與操作紀錄改為區域說明格式，操作紀錄日期選項依原型（今天／7／30／90 天）；依原型定案補充：有欄位錯誤時儲存鈕不能按（拿掉「捲到第一個錯誤欄位」）、錯誤即時顯示的時機、看全文可收合、AB 前後都關閉時項目名稱不加「A 群．」、後台文案補 2 筆；截圖依原型調整版重拍（S014 改 UFA 機率表、帳號 Milu、看全文收合），並新增「沒有可用機率表」「只有一套機率表」兩張截圖</td></tr>
+<tr class="hl-row"><td>2026-12-04</td><td>V1.2</td><td>跨畫面異常狀態、共用規則、事件紀錄、開發補充</td><td>待確認 Q1～Q4 定案：Free Game 中改設定不換表；機率表失效改用 A 群預設機率表、再失效用出廠機率表並發錯誤通知；每筆注單 data log 記錄使用的機率表；後端上架新機率表即出現在下拉選單。A5 改為「定案事項」，驗收情境補 2 筆</td></tr>
+<tr><td>2026-12-02</td><td>V1.2</td><td>後台設定頁</td><td>示意線框全部換成原型 v1 截圖並加紅框標號：遊戲列表、編輯面板（含 AB 關閉、錯誤提示範例）、儲存確認視窗、操作紀錄；確認視窗與操作紀錄改為區域說明格式，操作紀錄日期選項依原型（今天／7／30／90 天）；依原型定案補充：有欄位錯誤時儲存鈕不能按（拿掉「捲到第一個錯誤欄位」）、錯誤即時顯示的時機、看全文可收合、AB 前後都關閉時項目名稱不加「A 群．」、後台文案補 2 筆；截圖依原型調整版重拍（S014 改 UFA 機率表、帳號 Milu、看全文收合），並新增「沒有可用機率表」「只有一套機率表」兩張截圖</td></tr>
 <tr><td>2026-12-02</td><td>V1.1</td><td>全部</td><td>改為只有開發版：拿掉「開發與成本」分頁（Task、KPI、成本、方案比較）；開發附錄併入本檔成為「開發補充」分頁，只剩一個檔案</td></tr>
 <tr><td>2026-12-01</td><td>V1.0</td><td>全部</td><td>首次發行</td></tr>
 </tbody></table>
