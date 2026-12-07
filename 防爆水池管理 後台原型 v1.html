@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>防爆水池管理 後台原型 v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F7F7F6; --surface-3:#F1F1F0;
+  --ink:#1A1A1A; --ink-soft:#434343; --ink-faint:#8A8A8A;
+  --line:#E4E4E2; --line-strong:#D0D0CE;
+  --accent:#E92B0D; --accent-ink:#B8220A; --accent-soft:#FDECE8;
+  --good:#1F7A4D; --good-soft:#E3F2EA; --warn:#B42318; --warn-soft:#FBEAE8;
+  --info:#2F5FB3; --info-soft:#E8EEF8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans','Noto Sans TC',sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:14px;color:var(--ink)}
+.app{display:flex;min-height:100vh}
+/* sidebar */
+.side{width:232px;flex-shrink:0;border-right:1px solid var(--line);padding:22px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:0 12px 18px}
+.brand i{width:24px;height:24px;border-radius:7px;background:var(--accent);display:inline-block}
+.grp{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-weight:700;color:var(--ink);border-radius:10px}
+.grp span.c{color:var(--ink-faint);font-size:11px}
+.item{display:block;padding:9px 12px 9px 24px;border-radius:999px;color:var(--ink-soft);font-weight:500;margin:2px 0}
+.item.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.ver{color:var(--ink-faint);font-size:12px;padding:0 12px}
+.demo{border:1px dashed var(--line-strong);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:var(--ink-soft);text-align:left}
+.demo:hover{border-color:var(--ink)}
+/* main */
+.main{flex:1;min-width:0}
+.top{height:64px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 32px;border-bottom:1px solid var(--line);color:var(--ink-soft)}
+.tabs{border-bottom:1px solid var(--line);padding:0 32px}
+.tabs span{display:inline-block;padding:12px 4px;border-bottom:2px solid var(--accent);font-weight:700}
+.content{padding:24px 32px 60px}
+h1{font-size:22px;margin-bottom:18px}
+.filters{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.f label{display:block;font-size:12px;color:var(--ink-faint);margin-bottom:6px}
+.sel{height:40px;min-width:220px;border:1px solid var(--line-strong);border-radius:999px;padding:0 14px;background:var(--surface)}
+.btn{height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);font-weight:700;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:disabled{background:var(--surface-3);border-color:var(--surface-3);color:var(--ink-faint);cursor:not-allowed}
+.btn.ghost{border-color:transparent}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin:18px 0 14px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.card-tools{display:flex;justify-content:flex-end;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--ink-faint)}
+.tbl-scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;min-width:1680px}
+.t th{background:var(--surface-2);text-align:left;font-size:12px;color:var(--ink-soft);font-weight:700;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t tr:last-child td{border-bottom:none}
+.t td.id{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.on{background:var(--good-soft);color:var(--good)}
+.pill.off{background:var(--surface-3);color:var(--ink-soft)}
+.pill.auto{background:var(--info-soft);color:var(--info)}
+.pill.wait{background:#FCF1E4;color:#C2620A}
+.status-text{padding-top:9px;font-weight:700;color:#C2620A}
+.now-tag{font-size:11px;color:var(--ink-faint);padding:0 12px}
+.reason-sys{color:var(--info);font-weight:500}
+.reason-fb{color:#B45309;font-weight:500}
+.ops{display:flex;gap:6px}
+.icon-btn{width:32px;height:32px;border-radius:999px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center}
+.icon-btn:hover{border-color:var(--ink)}
+.pager{display:flex;justify-content:flex-end;gap:28px;padding:12px 16px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:13px}
+.empty{padding:60px;text-align:center;color:var(--ink-faint)}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(20,20,20,.38);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
+.mask.on{display:flex}
+.modal{background:var(--surface);border-radius:16px;width:640px;max-width:100%;box-shadow:0 24px 64px rgba(0,0,0,.18)}
+.modal.sm{width:520px}
+.m-head{padding:22px 28px;border-bottom:1px solid var(--line);font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.m-head button{border:none;background:none;font-size:20px;color:var(--ink-soft)}
+.m-body{padding:18px 28px}
+.m-foot{padding:16px 28px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.row{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start;padding:10px 0}
+.row > .lbl{color:var(--ink-soft);padding-top:9px;font-weight:500}
+.row .val{padding-top:9px}
+.req{color:var(--accent)}
+.inp{height:40px;width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:0 12px;background:var(--surface)}
+.inp:focus,.sel:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.inp[readonly]{background:var(--surface-2);color:var(--ink-soft)}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;overflow:hidden}
+.seg button{border:none;background:var(--surface);padding:8px 18px;color:var(--ink-soft);font-weight:500}
+.seg button.on{background:var(--ink);color:#fff;font-weight:700}
+.seg.locked button{cursor:not-allowed}
+.hint{font-size:12px;color:var(--ink-faint);margin-top:6px}
+.err{font-size:12px;color:var(--warn);margin-top:6px;display:none}
+.err.on{display:block}
+.yellow{color:#C2620A;font-weight:700}
+.auto-box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.auto-box label{display:flex;gap:10px;align-items:flex-start;font-weight:700;cursor:pointer}
+.auto-box input{width:18px;height:18px;accent-color:var(--accent);margin-top:2px}
+.auto-box .hint{margin-left:28px}
+.cut{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cut table{width:100%;border-collapse:collapse}
+.cut th{background:var(--surface-2);font-size:12px;color:var(--ink-soft);padding:8px 10px;text-align:left}
+.cut td{padding:6px 10px}
+.cut td:first-child{width:36px;color:var(--ink-soft);text-align:center}
+.cmp{width:100%;border-collapse:collapse;margin-top:6px}
+.cmp th{font-size:12px;color:var(--ink-soft);text-align:left;padding:8px 10px;background:var(--surface-2)}
+.cmp td{padding:9px 10px;border-bottom:1px solid var(--line)}
+.cmp td.new{color:var(--accent-ink);font-weight:700}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin-top:8px}
+.kv div:nth-child(odd){color:var(--ink-soft)}
+.note{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--info-soft);color:var(--info);font-size:13px}
+.toast{position:fixed;top:20px;right:24px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;max-width:440px;display:none;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.toast.on{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i></i>營運後台</div>
+    <div class="grp">線路管理 <span class="c">▲</span></div>
+    <a class="item on">防爆水池管理</a>
+    <a class="item">押注段管理</a>
+    <a class="item">線路資料管理</a>
+    <a class="item">新手體驗設定</a>
+    <div class="grp">遊戲管理 <span class="c">▼</span></div>
+    <div class="grp">模板管理 <span class="c">▼</span></div>
+    <div class="grp">CRM活動 <span class="c">▼</span></div>
+    <div class="grp">資料查詢 <span class="c">▼</span></div>
+    <div class="side-foot">
+      <div class="now-tag">展示用目前時間：<b id="now-text"></b></div>
+      <button class="demo" id="demo-create" title="展示用：時間跳到本期結束前 5 天，看系統建立下一期">展示用：跳到結束前 5 天</button>
+      <button class="demo" id="demo-start" title="展示用：時間跳到下一期啟動">展示用：跳到下一期啟動</button>
+      <button class="demo" id="demo-reset">展示用：重設資料</button>
+      <div class="ver">1.5.4</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="top"><span>繁體中文</span><span>☾</span></div>
+    <div class="tabs"><span>防爆水池管理</span></div>
+    <div class="content">
+      <h1>防爆水池管理</h1>
+      <div class="filters" id="filters">
+        <div class="f"><label>線路</label><select class="sel" id="f-line"><option value="">請輸入關鍵字</option></select></div>
+        <div class="f"><label>類型</label><select class="sel" id="f-type"><option value="">請輸入關鍵字</option><option>固定值</option><option>百分比</option></select></div>
+        <div class="f"><label>狀態</label><select class="sel" id="f-status"><option value="">請輸入關鍵字</option><option>啟動</option><option>關閉</option></select></div>
+        <button class="btn" id="btn-search">搜尋</button>
+      </div>
+      <div class="actions" id="actions">
+        <button class="btn" id="btn-rate1">查詢匯率</button>
+        <button class="btn" id="btn-rate2">匯入匯率</button>
+        <button class="btn primary" id="btn-add">新增水池</button>
+      </div>
+      <div class="card" id="list-card">
+        <div class="card-tools">⤓</div>
+        <div class="tbl-scroll" id="tbl-scroll">
+          <table class="t" id="tbl">
+            <thead><tr>
+              <th>水池ID</th><th>線路</th><th>類型</th><th>閾值1</th><th>砍牌1</th><th>閾值2</th><th>砍牌2</th><th>閾值3</th><th>砍牌3</th><th>保底閾值</th><th>狀態</th>
+              <th id="th-auto">自動新增</th>
+              <th>啟動時間</th><th>結束時間</th><th>異動時間</th><th>異動者</th><th id="th-reason">異動原因</th><th>操作</th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="pager"><span>Rows per page: 100</span><span id="pg-count"></span><span>‹ &nbsp; ›</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增／編輯視窗 -->
+<div class="mask" id="m-form"><div class="modal" id="form-modal">
+  <div class="m-head"><span id="form-title">新增防爆水池設定</span><button data-close="m-form">✕</button></div>
+  <div class="m-body">
+    <div class="row" id="r-line"><div class="lbl">線路 <span class="req">*</span></div><div><select class="inp" id="i-line"></select><div class="val" id="v-line" style="display:none"></div><div class="err" id="e-line">請選擇線路</div></div></div>
+    <div class="row"><div class="lbl">類型 <span class="req">*</span></div><div><div class="seg" id="i-type"><button data-v="固定值" class="on">固定</button><button data-v="百分比">百分比</button></div></div></div>
+    <div class="row" id="r-status" style="display:none"><div class="lbl">狀態</div><div><div class="seg" id="i-status"><button data-v="啟動" class="on">啟動</button><button data-v="關閉">關閉</button></div><div class="status-text" id="v-status" style="display:none"></div></div></div>
+    <div class="row"><div class="lbl">啟動時間 <span class="req">*</span></div><div><input class="inp" id="i-start" placeholder="YYYY/MM/DD HH:MM:SS"><div class="val" id="v-start" style="display:none"></div></div></div>
+    <div class="row"><div class="lbl">結束時間 <span class="req">*</span></div><div><input class="inp" id="i-end" placeholder="YYYY/MM/DD HH:MM:SS"><div class="err" id="e-time">結束時間必須晚於啟動時間與現在時間</div></div></div>
+    <div class="row" id="r-auto"><div class="lbl">自動新增</div><div class="auto-box">
+      <label><input type="checkbox" id="i-auto">本期結束前 5 天，自動建立下一期設定</label>
+      <div class="hint">下一期預設水線＝上月 GGR × 20%（四捨五入到整數，低於 300 用 300）；抓不到 GGR 時沿用本期預設水線。其他設定沿用建立當下的本期設定。</div>
+    </div></div>
+    <div class="row" id="r-water"><div class="lbl">預設水線 <span class="req">*</span></div><div><input class="inp" id="i-water" placeholder="1.00 - 1,000,000.00"><div class="val yellow" id="v-water" style="display:none"></div><div class="hint" id="h-water" style="display:none">待啟動期間可以修改，啟動後就不能再改。</div><div class="err" id="e-water">請輸入 1.00 - 1,000,000.00 之間的數字</div></div></div>
+    <div class="row" id="r-cur" style="display:none"><div class="lbl">當前水線</div><div class="val yellow" id="v-cur"></div></div>
+    <div class="row"><div class="lbl">砍牌設定 <span class="req">*</span></div><div>
+      <div class="hint" style="margin:8px 0 8px">此設定值皆以 USD 計算</div>
+      <div class="cut"><table><thead><tr><th></th><th>閾值</th><th>砍牌機率（%）</th></tr></thead><tbody>
+        <tr><td>1</td><td><input class="inp" id="i-t1" placeholder="閾值"></td><td><input class="inp" id="i-c1" placeholder="砍牌機率"></td></tr>
+        <tr><td>2</td><td><input class="inp" id="i-t2" placeholder="閾值"></td><td><input class="inp" id="i-c2" placeholder="砍牌機率"></td></tr>
+        <tr><td>3</td><td><input class="inp" id="i-t3" placeholder="閾值"></td><td><input class="inp" id="i-c3" placeholder="砍牌機率"></td></tr>
+      </tbody></table></div>
+      <div class="err" id="e-cut">至少要設定第 1 組閾值與砍牌機率</div>
+    </div></div>
+    <div class="row"><div class="lbl">保底閾值</div><div class="val">0</div></div>
+  </div>
+  <div class="m-foot"><button class="btn ghost" data-close="m-form">取消</button><button class="btn" id="btn-reset">重置</button><button class="btn primary" id="btn-save">儲存</button></div>
+</div></div>
+
+<!-- 確認視窗 A／B -->
+<div class="mask" id="m-confirm"><div class="modal sm">
+  <div class="m-head"><span id="c-title">確認新增水池設定?</span><button data-close="m-confirm">✕</button></div>
+  <div class="m-body" id="c-body"></div>
+  <div class="m-foot"><button class="btn ghost" id="c-back">返回修改</button><button class="btn primary" id="c-ok">確認儲存</button></div>
+</div></div>
+
+<!-- 確認視窗 C（刪除） -->
+<div class="mask" id="m-del"><div class="modal sm">
+  <div class="m-head"><span>確認刪除水池設定?</span><button data-close="m-del">✕</button></div>
+  <div class="m-body" id="d-body"></div>
+  <div class="m-foot"><button class="btn ghost" data-close="m-del">取消</button><button class="btn primary" id="d-ok">確認刪除</button></div>
+</div></div>
+
+<!-- 展示用結果 -->
+<div class="mask" id="m-sim"><div class="modal sm">
+  <div class="m-head"><span id="s-title">展示用</span><button data-close="m-sim">✕</button></div>
+  <div class="m-body" id="s-body"></div>
+  <div class="m-foot"><button class="btn primary" data-close="m-sim">知道了</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  // ── 展示用 GGR 表（模擬 Google 試算表「系統讀取」分頁，期別 2027-01） ──
+  var GGR = { awc:58793.85, aws081:439530.88, aws021:7.03, td1688:563.68, egs_asia:10914.83, splhos:1135.07, xo1688:-9.35, aws101:784.93 };
+  var LINES = ['awc','aws021','aws081','aws101','pb10','mps','splhos','td1688','xo1688','elitebet9myr','elitebet9krw','egs_asia'];
+  var CUR0 = { awc:15320.45, aws081:61204.18, aws021:388.2, td1688:2875.6, egs_asia:2410.33, splhos:512.9, elitebet9myr:640.12, xo1688:301.4, pb10:1240.5 };
+  var CUR, NOW, rows;
+  var DAYS_BEFORE = 5;
+  var $ = function(id){ return document.getElementById(id); };
+  function pad(n){ return (n<10?'0':'')+n; }
+  function P(s){ var m=s.match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+):(\d+)/); return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]):null; }
+  function F(d){ return d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+  function ymd(d){ return ''+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()); }
+  function nextPeriod(endStr){
+    var e=P(endStr), s=new Date(e.getTime()+1000);
+    var c=new Date(s.getFullYear(), s.getMonth(), 14, 23,59,59);
+    if(c<=s) c=new Date(s.getFullYear(), s.getMonth()+1, 14, 23,59,59);
+    return {start:F(s), end:F(c)};
+  }
+  function createAt(endStr){ return new Date(P(endStr).getTime()-DAYS_BEFORE*86400000); }
+  function fmt(n){ return Number(n).toLocaleString('en-US',{maximumFractionDigits:2}); }
+  function statusOf(r){ if(r.status==='關閉') return '關閉'; return P(r.start)>NOW ? '待啟動' : '啟動'; }
+  function seed(){
+    var base = function(line, water, auto, extra){
+      return Object.assign({ id: line+'_20261210_v1', line: line, type:'固定值', t:['1','',''], c:['0%','',''], floor:'0', status:'啟動', auto:auto, spawned:false,
+        start:'2026/12/15 00:00:00', end:'2027/01/14 23:59:59', mod:'2026/12/10 15:3'+(water%10)+':12', by:'admin', reason:'新增水池', water:water }, extra||{});
+    };
+    return [
+      base('awc', 12000, true, {reason:'開啟自動新增', by:'Milu', mod:'2026/12/11 10:02:45'}),
+      base('aws081', 50000, true),
+      base('aws021', 500, true),
+      base('elitebet9myr', 300, true, {t:['2','',''], c:['1%','','']}),
+      base('td1688', 3000, true),
+      base('egs_asia', 2000, true),
+      base('xo1688', 3000, true),
+      base('pb10', 1000, false)
+    ];
+  }
+  function reset(){ rows=seed(); CUR=Object.assign({},CUR0); NOW=P('2026/12/11 14:20:08'); }
+  reset();
+  function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on');},3200); }
+  function open(id){ $(id).classList.add('on'); }
+  function close(id){ $(id).classList.remove('on'); }
+  document.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click',function(){ close(b.dataset.close); }); });
+
+  // ── 自動新增：建立下一期（待啟動） ──
+  function nextWater(r){
+    var g=GGR[r.line];
+    if(typeof g!=='number') return {v:r.water, src:'沿用前期', why:'表格找不到這條線路'};
+    if(g<0) return {v:r.water, src:'沿用前期', why:'GGR 為負數（'+fmt(g)+'）'};
+    var raw=Math.round(g*0.2), v=raw<300?300:raw;
+    return {v:v, src:'GGR', why:'GGR '+fmt(g)+' × 20% ＝'+fmt(raw)+(raw<300?'，低於 300 用 300':'')};
+  }
+  function spawn(r, at){
+    if(r.spawned || !r.auto) return null;
+    var np=nextPeriod(r.end);
+    r.spawned=true;
+    if(rows.some(function(x){ return x!==r && x.line===r.line && !(np.end<x.start || np.start>x.end); })) return {skip:true, r:r};
+    var n=nextWater(r);
+    var row=Object.assign({},r,{ id:r.line+'_'+ymd(P(np.start))+'_v1', start:np.start, end:np.end, status:'啟動', spawned:false,
+      mod:F(at), by:'system', reason:'自動新增（'+n.src+'）', water:n.v, t:r.t.slice(), c:r.c.slice() });
+    rows.push(row);
+    return {row:row, n:n, r:r};
+  }
+
+  // ── 列表 ──
+  LINES.forEach(function(l){ var o=document.createElement('option'); o.textContent=l; $('f-line').appendChild(o); });
+  var filt={line:'',type:'',status:''};
+  function render(){
+    $('now-text').textContent=F(NOW);
+    rows.sort(function(a,b){ return a.line===b.line ? (a.start<b.start?-1:1) : (LINES.indexOf(a.line)-LINES.indexOf(b.line)); });
+    var tb=$('tbody'); tb.innerHTML='';
+    var list=rows.filter(function(r){ return (!filt.line||r.line===filt.line)&&(!filt.type||r.type===filt.type)&&(!filt.status||statusOf(r)===filt.status); });
+    if(!list.length){ tb.innerHTML='<tr><td colspan="18" class="empty">沒有符合條件的水池設定</td></tr>'; }
+    list.forEach(function(r){
+      var st=statusOf(r), tr=document.createElement('tr'); tr.dataset.id=r.id;
+      var rc = r.reason.indexOf('沿用前期')>=0 ? 'reason-fb' : (r.by==='system'?'reason-sys':'');
+      tr.innerHTML='<td class="id" title="'+r.id+'">'+r.id+'</td><td>'+r.line+'</td><td>'+r.type+'</td>'+
+        '<td>'+r.t[0]+'</td><td>'+r.c[0]+'</td><td>'+r.t[1]+'</td><td>'+r.c[1]+'</td><td>'+r.t[2]+'</td><td>'+r.c[2]+'</td><td>'+r.floor+'</td>'+
+        '<td class="col-status"><span class="pill '+(st==='啟動'?'on':st==='待啟動'?'wait':'off')+'">'+st+'</span></td>'+
+        '<td class="col-auto"><span class="pill '+(r.auto?'auto':'off')+'">'+(r.auto?'是':'否')+'</span></td>'+
+        '<td class="col-time">'+r.start+'</td><td class="col-time">'+r.end+'</td><td>'+r.mod+'</td><td class="col-by">'+r.by+'</td><td class="col-reason '+rc+'">'+r.reason+'</td>'+
+        '<td><div class="ops"><button class="icon-btn" data-edit="'+r.id+'" title="編輯">✎</button><button class="icon-btn" data-del="'+r.id+'" title="刪除">🗑</button></div></td>';
+      tb.appendChild(tr);
+    });
+    $('pg-count').textContent = (list.length?('1–'+list.length):'0')+' of '+list.length;
+  }
+  $('btn-search').addEventListener('click',function(){ filt={line:$('f-line').value,type:$('f-type').value,status:$('f-status').value}; render(); });
+  (function(){ var o=document.createElement('option'); o.textContent='待啟動'; $('f-status').insertBefore(o,$('f-status').options[2]); })();
+  $('btn-rate1').addEventListener('click',function(){ toast('查詢匯率：沿用現有功能，不在本次範圍'); });
+  $('btn-rate2').addEventListener('click',function(){ toast('匯入匯率：沿用現有功能，不在本次範圍'); });
+  $('tbody').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.edit) openForm('edit', rows.find(function(r){return r.id===b.dataset.edit;}));
+    if(b.dataset.del) openDel(rows.find(function(r){return r.id===b.dataset.del;}));
+  });
+
+  // ── 新增／編輯 ──
+  var mode='add', editing=null, snapshot=null, waiting=false;
+  function segVal(id){ var on=$(id).querySelector('.on'); return on?on.dataset.v:''; }
+  function setSeg(id,v){ $(id).querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); }); }
+  ['i-type','i-status'].forEach(function(id){ $(id).addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||$(id).classList.contains('locked')) return; setSeg(id,b.dataset.v); refresh(); }); });
+  function waterEditable(){ return mode==='add' || waiting; }
+  function readForm(){
+    return { line: mode==='edit'?editing.line:$('i-line').value, type:segVal('i-type'), status: waiting?editing.status:segVal('i-status'),
+      start: mode==='edit'?editing.start:$('i-start').value.trim(), end:$('i-end').value.trim(), auto:$('i-auto').checked,
+      water: waterEditable()?$('i-water').value.replace(/,/g,'').trim():String(editing.water),
+      t:[$('i-t1').value.trim(),$('i-t2').value.trim(),$('i-t3').value.trim()],
+      c:[$('i-c1').value.trim(),$('i-c2').value.trim(),$('i-c3').value.trim()] };
+  }
+  function fill(r){
+    $('i-line').value=r.line||''; setSeg('i-type',r.type||'固定值'); setSeg('i-status',r.status||'啟動');
+    $('i-start').value=r.start||''; $('i-end').value=r.end||''; $('i-auto').checked=!!r.auto;
+    $('i-water').value=r.water?fmt(r.water):'';
+    for(var k=0;k<3;k++){ $('i-t'+(k+1)).value=(r.t&&r.t[k])||''; $('i-c'+(k+1)).value=((r.c&&r.c[k])||'').replace('%',''); }
+  }
+  function openForm(m, r){
+    mode=m; editing=r||null; waiting = m==='edit' && statusOf(r)==='待啟動';
+    $('form-title').textContent = m==='add'?'新增防爆水池設定':'編輯防爆水池設定';
+    $('i-line').innerHTML='<option value="">請選擇線路</option>'+LINES.map(function(l){return '<option>'+l+'</option>';}).join('');
+    var isEdit = m==='edit';
+    $('i-line').style.display=isEdit?'none':''; $('v-line').style.display=isEdit?'':'none';
+    $('r-status').style.display=isEdit?'':'none';
+    $('i-status').style.display=waiting?'none':''; $('v-status').style.display=waiting?'':'none';
+    $('i-start').style.display=isEdit?'none':''; $('v-start').style.display=isEdit?'':'none';
+    $('i-water').style.display=waterEditable()?'':'none'; $('v-water').style.display=waterEditable()?'none':'';
+    $('h-water').style.display=waiting?'':'none';
+    $('r-cur').style.display=isEdit?'':'none';
+    $('i-type').classList.toggle('locked', isEdit);
+    if(isEdit){
+      $('v-line').textContent=r.line; $('v-start').textContent=r.start; $('v-water').textContent=fmt(r.water);
+      $('v-status').textContent='待啟動（'+r.start+' 起啟動）';
+      $('v-cur').textContent= waiting ? '—（尚未啟動）' : fmt(CUR[r.line]!=null?CUR[r.line]:r.water);
+      fill(r);
+    } else {
+      fill({type:'固定值',status:'啟動',start:'2026/12/15 00:00:00',end:'2027/01/14 23:59:59',auto:false});
+    }
+    snapshot=JSON.stringify(readForm());
+    document.querySelectorAll('#m-form .err').forEach(function(e){e.classList.remove('on');});
+    refresh(); open('m-form');
+  }
+  function validate(show){
+    var f=readForm(), ok=true;
+    function err(id,bad){ if(show) $(id).classList.toggle('on',bad); if(bad) ok=false; }
+    err('e-line', !f.line);
+    var w=parseFloat(f.water); err('e-water', !(w>=1 && w<=1000000));
+    err('e-time', !f.start || !f.end || f.end<=f.start);
+    err('e-cut', !f.t[0] || f.c[0]==='');
+    return ok;
+  }
+  function refresh(){ $('btn-save').disabled = (mode==='edit' && JSON.stringify(readForm())===snapshot); }
+  document.querySelectorAll('#m-form input, #m-form select').forEach(function(el){ el.addEventListener('input',refresh); el.addEventListener('change',refresh); });
+  $('btn-reset').addEventListener('click',function(){
+    if(mode==='edit') fill(editing); else fill({type:'固定值',status:'啟動',start:'',end:'',auto:false});
+    refresh();
+  });
+  $('btn-add').addEventListener('click',function(){ openForm('add'); });
+
+  // ── 確認視窗 A／B ──
+  var LABEL={type:'類型',status:'狀態',end:'結束時間',auto:'自動新增',water:'預設水線',t0:'閾值1',c0:'砍牌機率1',t1:'閾值2',c1:'砍牌機率2',t2:'閾值3',c2:'砍牌機率3'};
+  function pct(v){ return v===''?'—':v.replace('%','')+'%'; }
+  function immediate(f){ return f.auto && createAt(f.end)<=NOW; }
+  $('btn-save').addEventListener('click',function(){
+    if(!validate(true)) return;
+    var f=readForm(), h='';
+    if(mode==='add'){
+      $('c-title').textContent='確認新增水池設定?';
+      h='<div class="kv"><div>線路</div><div>'+f.line+'</div><div>當前水線</div><div>'+fmt(CUR[f.line]!=null?CUR[f.line]:0)+'</div>'+
+        '<div>類型</div><div>'+f.type+'</div><div>啟動時間</div><div>'+f.start+'</div><div>結束時間</div><div>'+f.end+'</div>'+
+        '<div>預設水線</div><div>'+fmt(f.water)+'</div>'+
+        '<div>閾值／砍牌機率</div><div>'+f.t.map(function(t,i){return t?(t+'／'+pct(f.c[i])):null;}).filter(Boolean).join('；')+'</div>'+
+        '<div>自動新增</div><div class="'+(f.auto?'yellow':'')+'">'+(f.auto?'是':'否')+'</div></div>';
+    } else {
+      $('c-title').textContent='確認更新水池設定?';
+      var o=editing, diffs=[];
+      [['type',o.type,f.type],['status',o.status,f.status],['end',o.end,f.end],['auto',o.auto?'是':'否',f.auto?'是':'否'],['water',fmt(o.water),fmt(f.water)]].forEach(function(d){ if(d[1]!==d[2]) diffs.push([LABEL[d[0]],d[1],d[2]]); });
+      for(var k=0;k<3;k++){ if((o.t[k]||'')!==f.t[k]) diffs.push([LABEL['t'+k],o.t[k]||'—',f.t[k]||'—']); if((o.c[k]||'').replace('%','')!==f.c[k]) diffs.push([LABEL['c'+k],o.c[k]||'—',pct(f.c[k])]); }
+      h='<div class="kv"><div>線路</div><div>'+o.line+'</div><div>當前水線</div><div>'+(waiting?'—（尚未啟動）':fmt(CUR[o.line]!=null?CUR[o.line]:o.water))+'</div></div>'+
+        '<table class="cmp"><thead><tr><th>項目</th><th>修改前</th><th>修改後</th></tr></thead><tbody>'+
+        diffs.map(function(d){return '<tr><td>'+d[0]+'</td><td>'+d[1]+'</td><td class="new">'+d[2]+'</td></tr>';}).join('')+'</tbody></table>';
+    }
+    if(f.auto && !(mode==='edit' && editing.spawned)){
+      h+= immediate(f) ? '<div class="note">本期剩不到 5 天，儲存後會馬上建立下一期設定。</div>'
+                       : '<div class="note">本期結束前 5 天，系統會自動建立下一期設定（預設水線依上月 GGR × 20% 計算）。</div>';
+    }
+    $('c-body').innerHTML=h; close('m-form'); open('m-confirm');
+  });
+  $('c-back').addEventListener('click',function(){ close('m-confirm'); open('m-form'); });
+  $('c-ok').addEventListener('click',function(){
+    var f=readForm(), now=F(NOW), target;
+    if(mode==='add'){
+      if(rows.some(function(r){ return r.line===f.line && !(f.end<r.start || f.start>r.end); })){ close('m-confirm'); open('m-form'); toast('同線路的時間與已建立的規則重疊，無法建立'); return; }
+      target={ id:f.line+'_'+ymd(NOW)+'_v1', line:f.line, type:f.type, t:f.t, c:f.c.map(function(c){return c===''?'':c+'%';}), floor:'0', status:'啟動', auto:f.auto, spawned:false,
+        start:f.start, end:f.end, mod:now, by:'Milu', reason:'新增水池', water:parseFloat(f.water) };
+      rows.push(target);
+    } else {
+      var o=editing, reasons=[];
+      if(o.auto!==f.auto) reasons.push(f.auto?'開啟自動新增':'關閉自動新增');
+      if(o.status!==f.status) reasons.push(f.status==='啟動'?'開啟水池規則':'關閉水池規則');
+      if(o.end!==f.end) reasons.push('調整結束時間');
+      if(String(o.water)!==String(parseFloat(f.water))) reasons.push('調整預設水線');
+      if(JSON.stringify(o.t)!==JSON.stringify(f.t) || JSON.stringify(o.c.map(function(c){return (c||'').replace('%','');}))!==JSON.stringify(f.c)) reasons.push('調整閾值/砍牌機率');
+      Object.assign(o,{type:f.type,status:f.status,end:f.end,auto:f.auto,water:parseFloat(f.water),t:f.t,c:f.c.map(function(c){return c===''?'':c+'%';}),mod:now,by:'Milu',reason:reasons.join('、')||o.reason});
+      target=o;
+    }
+    close('m-confirm');
+    var msg='已儲存';
+    if(immediate(f)){ var res=spawn(target, NOW); if(res&&res.row) msg='已儲存，並已建立下一期設定'; }
+    render(); toast(msg);
+  });
+
+  // ── 刪除 ──
+  var delTarget=null;
+  function openDel(r){
+    delTarget=r;
+    $('d-body').innerHTML='<div class="kv"><div>水池ID</div><div>'+r.id+'</div><div>線路</div><div>'+r.line+'</div><div>類型</div><div>'+r.type+'</div><div>狀態</div><div>'+statusOf(r)+'</div><div>自動新增</div><div>'+(r.auto?'是':'否')+'</div></div>'+
+      ((r.auto && !r.spawned)?'<div class="note">刪除後，不會自動建立下一期。</div>':'');
+    open('m-del');
+  }
+  $('d-ok').addEventListener('click',function(){ rows=rows.filter(function(r){return r!==delTarget;}); close('m-del'); render(); toast('已刪除'); });
+
+  // ── 展示用：跳到結束前 5 天 ──
+  $('demo-create').addEventListener('click',function(){
+    var cand=rows.filter(function(r){ return r.end==='2027/01/14 23:59:59'; });
+    if(!cand.length){ toast('請先按「重設資料」'); return; }
+    NOW=createAt('2027/01/14 23:59:59');
+    var lines=[];
+    cand.forEach(function(r){
+      if(!r.auto){ lines.push('<tr><td>'+r.line+'</td><td>未勾選自動新增</td><td>—</td></tr>'); return; }
+      var res=spawn(r, NOW);
+      if(!res){ return; }
+      if(res.skip){ lines.push('<tr><td>'+r.line+'</td><td>下一期已有設定，跳過</td><td>—</td></tr>'); return; }
+      lines.push('<tr><td>'+r.line+'</td><td>'+fmt(r.water)+' → <b>'+fmt(res.n.v)+'</b></td><td class="'+(res.n.src==='GGR'?'':'reason-fb')+'">'+res.n.why+'</td></tr>');
+    });
+    render();
+    $('s-title').textContent='展示用：結束前 5 天（'+F(NOW)+'）';
+    $('s-body').innerHTML='<div class="hint" style="margin-top:0">系統讀取 GGR 表（期別 2027-01），建立 2027/01/15～2027/02/14 的下一期（待啟動）：</div>'+
+      '<table class="cmp"><thead><tr><th>線路</th><th>預設水線</th><th>來源</th></tr></thead><tbody>'+lines.join('')+'</tbody></table>';
+    open('m-sim');
+  });
+  // ── 展示用：跳到下一期啟動 ──
+  $('demo-start').addEventListener('click',function(){
+    if(!rows.some(function(r){ return r.start==='2027/01/15 00:00:00'; })){ toast('請先按「跳到結束前 5 天」'); return; }
+    NOW=P('2027/01/15 00:00:00');
+    rows=rows.filter(function(r){ return P(r.end)>=NOW; });
+    rows.forEach(function(r){ if(r.start==='2027/01/15 00:00:00') CUR[r.line]=r.water; });
+    render(); toast('2027/01/15 00:00:00：上一期結束並刪除，待啟動的設定轉為啟動、水池重置');
+  });
+  $('demo-reset').addEventListener('click',function(){ reset(); render(); toast('已重設展示資料'); });
+
+  render();
+  window.__proto={ rows:function(){return rows;}, now:function(){return F(NOW);} };
+})();
+</script>
+</body>
+</html>
