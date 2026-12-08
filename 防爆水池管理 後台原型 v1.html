@@ -148,8 +148,6 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
         <button class="btn" id="btn-search">搜尋</button>
       </div>
       <div class="actions" id="actions">
-        <button class="btn" id="btn-rate1">查詢匯率</button>
-        <button class="btn" id="btn-rate2">匯入匯率</button>
         <button class="btn primary" id="btn-add">新增水池</button>
       </div>
       <div class="card" id="list-card">
@@ -311,8 +309,6 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   }
   $('btn-search').addEventListener('click',function(){ filt={line:$('f-line').value,type:$('f-type').value,status:$('f-status').value}; render(); });
   (function(){ var o=document.createElement('option'); o.textContent='待啟動'; $('f-status').insertBefore(o,$('f-status').options[2]); })();
-  $('btn-rate1').addEventListener('click',function(){ toast('查詢匯率：沿用現有功能，不在本次範圍'); });
-  $('btn-rate2').addEventListener('click',function(){ toast('匯入匯率：沿用現有功能，不在本次範圍'); });
   $('tbody').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     if(b.dataset.edit) openForm('edit', rows.find(function(r){return r.id===b.dataset.edit;}));
