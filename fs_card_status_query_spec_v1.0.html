@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FREE SPIN 卡狀態查詢 規格書（開發版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+.opt-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.6;color:#b45309;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);text-decoration:none;white-space:nowrap;vertical-align:middle}.opt-tag:hover{text-decoration:underline}
+
+  :root{
+    --bg:#F7F7F6; --surface:#FFFFFF; --surface-2:#F4F4F3;
+    --ink:#1A1A1A; --ink-soft:#434343; --ink-faint:#7A7A7A;
+    --line:#E4E4E2; --line-strong:#D6D6D6;
+    --accent:#E92B0D; --accent-ink:#B8220A; --accent-soft:#FDECE8;
+    --warn:#B42318; --warn-soft:#FBEAE8;
+    --good:#1F7A4D; --good-soft:#E3F2EA;
+    --info:#2F5FB3; --info-soft:#E8EEF8;
+    --shadow: rgba(20,20,20,0.06);
+    --rail-w: 240px; --head-h: 92px;
+    --red-badge:#E5484D;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#111112; --surface:#18181A; --surface-2:#1F1F22;
+      --ink:#F2F2F2; --ink-soft:#BDBDBD; --ink-faint:#8A8A8A;
+      --line:rgba(255,255,255,0.09); --line-strong:rgba(255,255,255,0.18);
+      --accent:#FF5A3C; --accent-ink:#FF8A70; --accent-soft:rgba(255,90,60,0.14);
+      --warn:#FF7A6B; --warn-soft:rgba(255,122,107,0.13);
+      --good:#5CC48E; --good-soft:rgba(92,196,142,0.13);
+      --info:#7FA8EE; --info-soft:rgba(127,168,238,0.13);
+      --shadow: rgba(0,0,0,0.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#111112; --surface:#18181A; --surface-2:#1F1F22;
+    --ink:#F2F2F2; --ink-soft:#BDBDBD; --ink-faint:#8A8A8A;
+    --line:rgba(255,255,255,0.09); --line-strong:rgba(255,255,255,0.18);
+    --accent:#FF5A3C; --accent-ink:#FF8A70; --accent-soft:rgba(255,90,60,0.14);
+    --warn:#FF7A6B; --warn-soft:rgba(255,122,107,0.13);
+    --good:#5CC48E; --good-soft:rgba(92,196,142,0.13);
+    --info:#7FA8EE; --info-soft:rgba(127,168,238,0.13);
+    --shadow: rgba(0,0,0,0.4);
+  }
+  /* 舊版內文殘留的 inline 變數 → 對應新色票 */
+  :root{
+    --gold:var(--accent); --gold-light:var(--accent-ink); --gold-dim:var(--ink-faint);
+    --border:var(--line); --border-bright:var(--line-strong);
+    --text-primary:var(--ink); --text-secondary:var(--ink-soft); --text-dim:var(--ink-faint);
+    --dark:var(--bg); --dark-2:var(--surface-2); --dark-3:var(--surface-2); --dark-4:var(--surface-2); --dark-5:var(--line);
+    --red:var(--warn); --green:var(--good); --blue:var(--info); --teal:var(--good); --purple:#7C5CC4; --orange:#C2620A;
+    --red-line-strong:var(--warn); --red-line:var(--warn-soft); --red-fill:var(--warn-soft); --red-fill-faint:var(--warn-soft);
+    --green-line:var(--good-soft); --green-line-strong:var(--good); --green-fill:var(--good-soft); --green-fill-faint:var(--good-soft);
+    --blue-fill:var(--info-soft); --blue-line-strong:var(--info); --purple-fill:var(--info-soft); --purple-line:var(--line-strong);
+    --gold-fill:var(--accent-soft); --gold-fill-faint:var(--accent-soft); --gold-fill-weak:var(--accent-soft);
+    --green-bright:var(--good); --red-bright:var(--warn); --blue-bright:var(--info); --orange-bright:#C2620A; --purple-bright:#7C5CC4; --teal-bright:var(--good);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{ background:var(--bg); }
+  body{ margin:0; color:var(--ink);
+    font-family:'DM Sans','Noto Sans TC', system-ui, sans-serif;
+    font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3,h4{ font-family:'DM Sans','Noto Sans TC',sans-serif; font-weight:700; color:var(--ink); text-wrap:balance; margin:0; }
+  a{ color:var(--accent-ink); text-decoration:none; border-bottom:1px solid var(--line-strong); }
+  a:hover{ color:var(--accent); border-bottom-color:var(--accent); }
+  .mono, code{ font-family:'DM Mono','IBM Plex Mono',monospace; font-size:0.88em; }
+  code{ background:var(--surface-2); border:1px solid var(--line); border-radius:4px; padding:0 4px; color:var(--ink-soft); }
+  img{ max-width:100%; }
+
+  /* ───── header + tabs ───── */
+  .head{ position:sticky; top:0; z-index:30; background:var(--surface); border-bottom:1px solid var(--line); }
+  .topstrip{ display:flex; align-items:center; gap:12px; padding:10px 28px 4px; }
+  .topstrip-name{ font-weight:700; font-size:16px; color:var(--ink); border-bottom:none; }
+  .topstrip-name:hover{ color:var(--accent); }
+  .topstrip-sep{ color:var(--line-strong); }
+  .topstrip-ver{ font-family:'DM Mono',monospace; font-size:12px; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 10px; }
+  .topstrip-date{ margin-left:auto; color:var(--ink-faint); font-size:13px; font-family:'DM Mono',monospace; }
+  .theme-btn{ border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:3px 12px; font-size:12px; cursor:pointer; font-family:inherit; }
+  .tabbar{ display:flex; gap:2px; overflow-x:auto; padding:0 20px; scrollbar-width:none; }
+  .tabbar::-webkit-scrollbar{ display:none; }
+  .tab{ flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; padding:10px 14px 9px; border-bottom:2px solid transparent; color:var(--ink-soft); font-size:14px; white-space:nowrap; }
+  .tab:hover{ color:var(--ink); border-bottom-color:var(--line-strong); }
+  .tab.on{ color:var(--ink); font-weight:700; border-bottom-color:var(--accent); }
+  .tab-home{ color:var(--ink-faint); }
+  body.at-home .tabbar{ display:none; }
+  body.at-home{ --head-h:49px; }
+
+  .page{ display:flex; max-width:1320px; margin:0 auto; }
+  .page[hidden]{ display:none; }
+  .rail{ width:var(--rail-w); flex:0 0 auto; position:sticky; top:var(--head-h); align-self:flex-start; max-height:calc(100vh - var(--head-h)); overflow-y:auto; padding:28px 10px 40px 24px; }
+  .rail a{ display:flex; gap:10px; align-items:baseline; padding:6px 10px; border-radius:8px; border-bottom:none; color:var(--ink-soft); font-size:13.5px; }
+  .rail a:hover{ background:var(--surface-2); color:var(--ink); }
+  .rail a .n{ font-family:'DM Mono',monospace; font-size:11px; color:var(--ink-faint); flex:0 0 26px; }
+  .rail a.lv2{ padding-left:22px; font-size:12.5px; }
+  .main{ flex:1 1 auto; min-width:0; padding:36px 40px 100px; max-width:1040px; }
+  .section{ margin:0 0 72px; scroll-margin-top:calc(var(--head-h) + 16px); }
+  .section-head{ display:flex; align-items:baseline; gap:12px; margin-bottom:6px; padding-top:4px; }
+  .section-num{ font-family:'DM Mono',monospace; color:var(--accent); font-size:14px; font-weight:600; }
+  .section h2{ font-size:24px; }
+  .section-dek{ color:var(--ink-soft); font-size:15px; margin:6px 0 22px; max-width:760px; border-left:3px solid var(--accent); padding-left:12px; }
+  [id]{ scroll-margin-top:calc(var(--head-h) + 16px); }
+  p{ margin:0 0 14px; max-width:780px; }
+  .mini-h{ font-size:16px; color:var(--ink); margin:30px 0 10px; }
+
+  /* ───── landing ───── */
+  .page.landing{ display:block; }
+  .page.landing[hidden]{ display:none; }
+  .lmain{ padding:48px 40px 100px; }
+  .cover{ margin-bottom:40px; max-width:860px; }
+  .cover-tag{ font-family:'DM Mono',monospace; font-size:12px; color:var(--accent-ink); letter-spacing:.06em; text-transform:uppercase; margin-bottom:10px; }
+  .cover h1{ font-size:36px; line-height:1.2; margin-bottom:14px; }
+  .cover-purpose{ font-size:16.5px; color:var(--ink-soft); max-width:760px; margin-bottom:18px; }
+  .meta{ display:flex; flex-wrap:wrap; gap:6px 22px; font-size:13px; color:var(--ink); margin:0 0 12px; }
+  .meta span{ color:var(--ink-faint); margin-right:6px; }
+  .lcards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; align-items:start; }
+  .lcard{ background:var(--surface); border:1px solid var(--line-strong); border-radius:12px; padding:18px 20px 18px; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; }
+  .lcard:hover{ transform:translateY(-2px); box-shadow:0 10px 24px var(--shadow); }
+  .lcard-h{ display:flex; align-items:center; gap:10px; font-size:19px; font-weight:700; color:var(--ink); border-bottom:none; margin-bottom:6px; }
+  .lcard-h .ln{ font-family:'DM Mono',monospace; font-size:16px; color:var(--accent); }
+  .ldesc{ font-size:13px; color:var(--ink-soft); margin:0 0 8px; line-height:1.6; }
+  .lcard ul{ margin:0; padding-left:18px; }
+  .lcard li{ font-size:13.5px; line-height:1.85; color:var(--ink-faint); }
+  .lcard li a{ color:var(--ink-soft); border-bottom:none; }
+  .lcard li a:hover{ color:var(--accent); }
+  .lcard.appendix{ border-style:dashed; }
+
+  /* ───── overview blocks ───── */
+  .objective{ border:1px solid var(--line-strong); border-radius:12px; background:var(--surface); padding:14px 18px; margin:0 0 18px; max-width:820px; }
+  .obj-lbl{ font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.06em; color:var(--accent-ink); margin-bottom:4px; }
+  .obj-text{ font-size:16.5px; color:var(--ink); }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:0 0 22px; max-width:820px; }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:13.5px; color:var(--ink-soft); }
+  .card b{ display:block; color:var(--ink); font-size:14.5px; margin:2px 0 4px; }
+  .card-ic{ font-size:20px; }
+  .sub-head{ font-size:15px; font-weight:700; color:var(--ink); margin:30px 0 10px; display:flex; align-items:center; gap:8px; }
+  .sub-num{ font-family:'DM Mono',monospace; font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:2px 8px; }
+  ol.stories{ list-style:none; padding:0; margin:4px 0 8px; max-width:820px; }
+  ol.stories li{ display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
+  ol.stories .sn{ flex:0 0 24px; height:24px; display:inline-grid; place-items:center; border-radius:50%; background:var(--accent-soft); color:var(--accent-ink); font-family:'DM Mono',monospace; font-size:11px; font-weight:700; margin-top:1px; }
+  .scope{ display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:900px; }
+  .scope > div{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 18px; }
+  .scope h4{ font-size:14.5px; margin-bottom:6px; }
+  .scope ul{ margin:0; padding-left:18px; font-size:14px; color:var(--ink-soft); }
+  .scope li{ margin:4px 0; }
+  @media (max-width:760px){ .scope{ grid-template-columns:1fr; } }
+
+  /* ───── tables ───── */
+  table{ border-collapse:collapse; }
+  .spec-table, .revlog table, .tbl{ width:100%; border-collapse:collapse; font-size:13.5px; margin:10px 0 18px; background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .spec-table th, .revlog th, .tbl th{ text-align:left; font-size:12px; font-weight:600; color:var(--ink-faint); background:var(--surface-2); padding:9px 12px; border-bottom:1px solid var(--line-strong); vertical-align:bottom; }
+  .spec-table td, .revlog td, .tbl td{ padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; color:var(--ink-soft); }
+  .spec-table tr:last-child td, .tbl tr:last-child td{ border-bottom:none; }
+  .spec-table td strong, .tbl td strong{ color:var(--ink); }
+  .dim{ color:var(--ink-soft); }
+  .table-scroll, .tscroll{ overflow-x:auto; margin:10px 0 18px; }
+  .table-scroll .spec-table, .tscroll .spec-table{ margin:0; }
+  .region-td{ display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 4px; border-radius:11px; background:var(--red-badge); color:#fff; font-size:11.5px; font-weight:700; font-family:'DM Mono',monospace; }
+  td.region-td{ display:table-cell; background:none; color:var(--red-badge); text-align:center; }
+  .check{ color:var(--good); font-weight:700; } .cross{ color:var(--warn); font-weight:700; }
+  .ccy-pills{ display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 10px; }
+  .ccy-pill{ font-family:'DM Mono',monospace; font-size:11px; border:1px solid var(--line-strong); border-radius:999px; padding:0 8px; color:var(--ink-soft); background:var(--surface); }
+
+  /* ───── text blocks ───── */
+  .sub-title{ font-size:16px; font-weight:700; color:var(--ink); margin:28px 0 10px; }
+  .body-text{ font-size:14.5px; color:var(--ink-soft); margin:0 0 12px; max-width:860px; }
+  .callout{ border-left:3px solid var(--line-strong); background:var(--surface-2); border-radius:0 10px 10px 0; padding:10px 14px; margin:10px 0 16px; font-size:14px; color:var(--ink-soft); line-height:1.7; max-width:900px; }
+  .callout strong{ color:var(--ink); }
+  .callout.info{ border-left-color:var(--info); background:var(--info-soft); }
+  .callout.warn{ border-left-color:#C2620A; background:#FCF1E4; }
+  .callout.danger{ border-left-color:var(--warn); background:var(--warn-soft); }
+  .callout.success{ border-left-color:var(--good); background:var(--good-soft); }
+  :root[data-theme="dark"] .callout.warn{ background:rgba(194,98,10,0.14); }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .callout.warn{ background:rgba(194,98,10,0.14); } }
+  .hypo-block{ border:1px solid var(--line-strong); border-radius:12px; padding:12px 16px; margin:10px 0 16px; background:var(--surface); }
+  .hypo-label{ font-family:'DM Mono',monospace; font-size:11px; color:var(--accent-ink); letter-spacing:.05em; margin-bottom:4px; }
+  .hypo-text{ font-size:15px; color:var(--ink); }
+  .info-grid-2, .info-grid-3{ display:grid; gap:12px; margin:10px 0 18px; }
+  .info-grid-2{ grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
+  .info-grid-3{ grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+  .info-card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .info-card-icon{ font-size:20px; }
+  .info-card-title{ font-weight:700; color:var(--ink); font-size:14px; margin:2px 0 4px; }
+  .info-card-desc{ font-size:13.5px; color:var(--ink-soft); }
+  .note-src{ font-size:12px; color:var(--ink-faint); margin:-6px 0 14px; }
+
+  /* ───── flows ───── */
+  .flow-wrap{ margin:10px 0 18px; }
+  .flow-v{ display:flex; flex-direction:column; align-items:flex-start; gap:0; }
+  .flow-step{ background:var(--surface); border:1px solid var(--line-strong); border-radius:12px; padding:10px 14px; width:100%; max-width:620px; min-width:0 !important; }
+  .flow-step.highlight{ border-color:var(--accent); }
+  .flow-step.success{ border-color:var(--good); }
+  .flow-step.warn{ border-color:var(--warn); }
+  .flow-step-num{ font-family:'DM Mono',monospace; font-size:11px; color:var(--ink-faint); }
+  .flow-step-title{ font-weight:700; color:var(--ink); font-size:14.5px; }
+  .flow-step-desc{ font-size:13.5px; color:var(--ink-soft); }
+  .flow-arrow-down{ color:var(--ink-faint); padding:2px 0 2px 24px; font-size:15px; }
+  .flow-mini{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 6px; }
+  .flow-mini-step{ display:inline-flex; gap:6px; align-items:baseline; border:1px solid var(--line-strong); border-radius:999px; padding:3px 12px; background:var(--surface); font-size:13px; }
+  .flow-mini-step span{ font-family:'DM Mono',monospace; font-size:11px; color:var(--accent-ink); }
+  .flow-mini-arrow{ color:var(--ink-faint); }
+  .flow-mini-note{ font-size:12.5px; color:var(--ink-faint); margin-bottom:12px; }
+  .inline-walkthrough{ margin:0 0 10px; }
+
+  /* ───── screenshot + region detail ───── */
+  .shot-map{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,3fr); gap:18px; align-items:start; margin:10px 0 18px; }
+  .shot-map.narrow{ grid-template-columns:minmax(0,6fr) minmax(0,4fr); }
+  .shot-map > .sub-title{ grid-column:1 / -1; margin:0; font-size:12px; color:var(--ink-faint); font-weight:600; letter-spacing:.04em; }
+  @media (max-width:860px){ .shot-map, .shot-map.narrow{ grid-template-columns:1fr; } }
+  .shot-frame{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px; margin:6px 0 14px; }
+  .shot-frame img{ display:block; width:100%; height:auto; border-radius:8px; cursor:zoom-in; }
+  .shot-ph{ display:none; padding:40px 12px; text-align:center; color:var(--ink-faint); font-size:13px; border:1px dashed var(--line-strong); border-radius:8px; }
+  .shot-cap{ font-size:12.5px; color:var(--ink-faint); margin-top:8px; line-height:1.55; }
+  .region-index-note{ font-size:12px; color:var(--ink-faint); }
+  .region-detail{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:0 0 12px; }
+  .region-detail h4{ font-size:15px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px; }
+  .rd-func{ font-weight:400; font-size:13.5px; color:var(--ink-soft); }
+  .rd-cols{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:760px){ .rd-cols{ grid-template-columns:1fr; } }
+  .rd-label{ font-size:12px; font-weight:700; color:var(--ink-faint); margin-bottom:4px; letter-spacing:.03em; }
+  .rd-list{ margin:0; padding-left:18px; font-size:13.5px; color:var(--ink-soft); }
+  .rd-list li{ margin:3px 0; }
+
+  /* currency tabs (後台數值表) */
+  .tab-bar{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 4px; }
+  .tab-btn{ border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:4px 14px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .tab-btn.active{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  .tab-content{ display:none; } .tab-content.active{ display:block; }
+
+  /* events */
+  .ev{ display:grid; grid-template-columns:200px 1fr; gap:12px; padding:10px 14px; border-bottom:1px solid var(--line); font-size:14px; }
+  .ev:last-child{ border-bottom:none; }
+  .ev-name{ font-family:'DM Mono',monospace; font-size:12.5px; color:var(--accent-ink); }
+  .ev-box{ background:var(--surface); border:1px solid var(--line); border-radius:12px; margin:10px 0 18px; }
+  @media (max-width:700px){ .ev{ grid-template-columns:1fr; gap:2px; } }
+
+  /* changelog */
+  .revlog{ margin:10px 0; }
+  .revlog-title{ display:none; }
+  .revlog-note{ font-size:12.5px; color:var(--ink-faint); }
+  .revlog td:nth-child(1), .revlog td:nth-child(2){ white-space:nowrap; }
+  tr.hl-row td{ background:var(--accent-soft); }
+
+  /* lightbox */
+  .lb-overlay{ position:fixed; inset:0; z-index:999; background:rgba(0,0,0,.82); display:none; align-items:center; justify-content:center; }
+  .lb-overlay.on{ display:flex; }
+  .lb-img{ max-width:min(1680px,94vw); max-height:92vh; border-radius:8px; }
+  .lb-close{ position:absolute; top:16px; right:18px; background:#fff; color:#111; border:none; border-radius:999px; width:36px; height:36px; font-size:16px; cursor:pointer; }
+  .lb-hint{ position:absolute; bottom:14px; left:0; right:0; text-align:center; color:#ddd; font-size:12px; }
+
+  @media (max-width:900px){
+    :root{ --head-h:96px; }
+    .rail{ display:none; }
+    .main{ padding:26px 16px 80px; }
+    .lmain{ padding:28px 16px 80px; }
+    .topstrip{ padding:10px 16px 4px; }
+    .tabbar{ padding:0 8px; }
+    .topstrip-sep, .topstrip-date{ display:none; }
+    .cover h1{ font-size:28px; }
+  }
+  @media print{ .head{ position:static; } .page[hidden]{ display:flex; } .rail{ display:none; } .lb-overlay{ display:none !important; } }
+
+</style>
+<style>
+/* tags */
+.tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;margin:1px 0;white-space:nowrap;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink-soft);}
+.tag-pm{background:var(--info-soft);color:var(--info);border-color:transparent;}
+.tag-prob{background:#F1ECFA;color:#7C5CC4;border-color:transparent;}
+.tag-opt{background:var(--good-soft);color:var(--good);border-color:transparent;}
+.tag-eng{background:var(--surface-2);color:var(--ink);}
+.tag-qa{background:#FCF1E4;color:#C2620A;border-color:transparent;}
+.tag-req{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent);}
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0 18px;max-width:900px;}
+.kpi{background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:14px 16px;}
+.kpi-num{font-family:'DM Mono',monospace;font-size:30px;font-weight:600;color:var(--accent);line-height:1.1;margin-bottom:6px;}
+.kpi-lbl{font-size:13.5px;color:var(--ink);}
+/* wireframe mock */
+.mock{overflow-x:auto;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:16px 18px 16px 34px;font-size:13px;color:var(--ink-soft);}
+.mk-title{font-weight:700;color:var(--ink);font-size:15px;margin-bottom:10px;}
+.mk-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0;}
+.rel{position:relative;}
+.rb{position:absolute;left:-28px;top:0;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red-badge);color:#fff;font-size:11px;font-weight:700;font-family:'DM Mono',monospace;}
+.mk-sel,.mk-inp{display:inline-block;border:1px solid var(--line-strong);border-radius:8px;padding:3px 10px;background:var(--surface);color:var(--ink);min-width:120px;}
+.mk-inp{min-width:70px;text-align:right;font-family:'DM Mono',monospace;}
+.mk-btn{display:inline-block;border-radius:999px;padding:3px 14px;background:var(--ink);color:var(--surface);font-size:12.5px;}
+.mk-btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);}
+.mk-pill{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;background:var(--surface-2);border:1px solid var(--line-strong);}
+.mk-pill.on{background:var(--good-soft);color:var(--good);border-color:transparent;}
+.mk-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0;}
+.mk-tbl th{text-align:left;color:var(--ink-faint);font-weight:600;background:var(--surface-2);padding:6px 8px;border-bottom:1px solid var(--line-strong);}
+.mk-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
+.mk-tbl td.chg{color:var(--accent);font-weight:600;}
+.mk-group{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0;background:var(--surface-2);}
+.mk-gt{font-weight:700;color:var(--ink);font-size:13.5px;}
+.mk-sub{border-left:2px solid var(--accent);padding-left:12px;margin:6px 0 4px;}
+.mk-hint{font-size:12px;color:var(--ink-faint);margin:4px 0;}
+.mk-sw{display:inline-block;width:34px;height:18px;border-radius:999px;background:var(--line-strong);position:relative;}
+.mk-sw.on{background:var(--good);}
+.mk-sw.on::after{content:'';position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;}
+.mk-cb{display:inline-block;width:14px;height:14px;border:1.5px solid var(--ink-faint);border-radius:3px;}
+.mk-cb.on{background:var(--accent);border-color:var(--accent);}
+</style>
+</head>
+<body>
+<header class="head">
+  <div class="topstrip"><a class="topstrip-name" href="#home">FREE SPIN 卡狀態查詢 規格書</a><span class="topstrip-ver">V1.0</span><span class="topstrip-sep">·</span><span style="color:var(--ink-faint);font-size:13px;">Milu</span><span class="topstrip-date">2026-12-10</span><button class="theme-btn" id="theme-btn" type="button">亮／暗</button></div>
+  <nav class="tabbar" role="tablist"><a class="tab tab-home" href="#home" data-tab="home">⌂ 首頁</a><a class="tab" href="#overview" data-tab="overview">總覽</a><a class="tab" href="#rules" data-tab="rules">名詞與規則</a><a class="tab" href="#admin" data-tab="admin">後台查詢頁</a><a class="tab" href="#events" data-tab="events">事件紀錄</a><a class="tab" href="#copy" data-tab="copy">文案</a><a class="tab" href="#dev" data-tab="dev">開發補充</a><a class="tab" href="#log" data-tab="log">修改紀錄</a></nav>
+</header>
+
+<!-- ================= 首頁 ================= -->
+<div class="page landing" id="home" data-tab="home"><main class="lmain">
+<div class="cover">
+  <div class="cover-tag">CMB · PLATFORM SPEC · 2026</div>
+  <h1>FREE SPIN 卡狀態查詢 後台</h1>
+  <p class="cover-purpose">目前後台要等 FREE SPIN 卡「全部用完」或「過期結算」後才查得到紀錄。這個功能讓營運與商務在卡片結算前，就能查到每一張已發出的卡目前是什麼狀態，並看到「已經付了多少、之後還可能付多少、哪些錢卡住沒付出去」，方便跟客戶對帳與追蹤活動成效。</p>
+  <div class="meta"><div><span>版本</span>V1.0</div><div><span>日期</span>2026-12-10</div><div><span>作者</span>Milu</div><div><span>平台</span>Force / Combo Gaming</div><div><span>需求單</span><a href="https://app.clickup.com/9018324368/t/z90hj3c7mz">[優化]後台-FREE SPIN卡管理查詢頁</a></div><div><span>狀態</span>草稿</div></div>
+</div>
+<div class="lcards">
+  <div class="lcard" data-go="overview"><a class="lcard-h" href="#overview"><span class="ln">01</span>總覽</a><p class="ldesc">為什麼要做、Story、本版做與不做。</p><ul><li><a href="#purpose">目的與 Story</a></li><li><a href="#scope">v1 做／不做</a></li></ul></div>
+  <div class="lcard" data-go="rules"><a class="lcard-h" href="#rules"><span class="ln">02</span>名詞與規則</a><p class="ldesc">卡片狀態、預期支出與呆帳怎麼算。</p><ul><li><a href="#glossary">名詞定義</a></li><li><a href="#status-rule">卡片狀態</a></li><li><a href="#money-rule">金額怎麼算</a></li><li><a href="#baddebt-rule">呆帳規則</a></li><li><a href="#common-rule">共用規則</a></li><li><a href="#cross-edge">跨畫面異常狀態</a></li></ul></div>
+  <div class="lcard" data-go="admin"><a class="lcard-h" href="#admin"><span class="ln">03</span>後台查詢頁</a><p class="ldesc">查詢條件、統計摘要、卡片明細、匯出。</p><ul><li><a href="#pg-query">查詢頁</a></li><li><a href="#admin-edge">異常狀態</a></li></ul></div>
+  <div class="lcard" data-go="events"><a class="lcard-h" href="#events"><span class="ln">04</span>事件紀錄</a><p class="ldesc">要留哪些紀錄、出問題時查哪裡。</p><ul><li><a href="#ev-list">事件紀錄</a></li></ul></div>
+  <div class="lcard" data-go="copy"><a class="lcard-h" href="#copy"><span class="ln">05</span>文案</a><p class="ldesc">後台欄位名稱、提示與錯誤文案。</p><ul><li><a href="#copy-ui">後台文案</a></li></ul></div>
+  <div class="lcard" data-go="dev"><a class="lcard-h" href="#dev"><span class="ln">06</span>開發補充</a><p class="ldesc">給工程與 QA：前置條件、狀態值對照、驗收情境、檢查清單、待確認事項。</p><ul><li><a href="#A1">開發前置條件</a></li><li><a href="#A2">技術邊界</a></li><li><a href="#A3">驗收情境</a></li><li><a href="#A5">待確認事項</a></li></ul></div>
+  <div class="lcard" data-go="log"><a class="lcard-h" href="#log"><span class="ln">07</span>修改紀錄</a><p class="ldesc">各版本修改摘要。</p><ul><li><a href="#revlog">修改紀錄</a></li></ul></div>
+</div>
+</main></div>
+
+<!-- ================= 總覽 ================= -->
+<div class="page" id="overview" data-tab="overview"><nav class="rail"><a href="#purpose"><span class="n">01</span>目的與 Story</a><a href="#scope"><span class="n">02</span>v1 做／不做</a></nav><main class="main">
+<section class="section" id="purpose"><div class="section-head"><span class="section-num">01</span><h2>目的與 Story</h2></div>
+<p class="section-dek">跟 AWC 商務對帳 CRM 活動時，對方問能不能看還沒結算的 FREE SPIN 卡明細。目前後台查不到，活動期間也掌握不到卡片發了多少、用得怎樣。</p>
+<div class="objective"><div class="obj-lbl">目標</div><div class="obj-text">讓營運與商務在後台查到<b>每一張已發出的 FREE SPIN 卡</b>目前的狀態，並看到<b>已支出、預期支出、呆帳</b>三個金額，對帳時不用等卡片結算。</div></div>
+<div class="cards">
+  <div class="card"><div class="card-ic">🔍</div><b>結算前就看得到</b>未生效、可使用、使用中、待結算的卡都查得到，不再只有結算後的紀錄。</div>
+  <div class="card"><div class="card-ic">💰</div><b>知道還可能付多少</b>預期支出用「最少～最多」一個範圍表示：最少是已經確定要付的，最多是所有卡都拿到上限。</div>
+  <div class="card"><div class="card-ic">⚠</div><b>抓出卡住的錢</b>過期很久沒結算、派彩一直失敗的卡標成呆帳，一鍵就能篩出來處理。</div>
+</div>
+<div class="sub-head"><span class="sub-num">01.1</span>Story · 作為營運人員（含商務）</div>
+<ol class="stories">
+<li><span class="sn">1</span><span>我可以在後台「CRM活動 › FREE SPIN卡查詢」查到<b>所有已發出的 FREE SPIN 卡</b>，不論有沒有結算。</span></li>
+<li><span class="sn">2</span><span>我可以用線路、幣別、活動、發放卡、發卡日期、狀態、玩家帳號、卡序號篩選。</span></li>
+<li><span class="sn">3</span><span>我可以看到篩選結果的<b>統計摘要</b>：發出張數、各狀態張數、已支出、預期支出（最少～最多）、呆帳，<b>依幣別分開列</b>。</span></li>
+<li><span class="sn">4</span><span>我可以在明細看到每張卡的玩家帳號、每轉押注、已轉／總次數、累積贏分、結算上限、狀態、到期時間與結算金額。</span></li>
+<li><span class="sn">5</span><span>我可以點一下就<b>只看呆帳卡</b>。</span></li>
+<li><span class="sn">6</span><span>我可以把目前的篩選結果<b>匯出成 CSV 檔</b>，交給商務跟客戶對帳。</span></li>
+</ol>
+<div class="sub-head"><span class="sub-num">01.2</span>Story · 作為系統</div>
+<ol class="stories">
+<li><span class="sn">7</span><span>我把金額<b>依幣別分開統計</b>，不同幣別不加總、不換匯。</span></li>
+<li><span class="sn">8</span><span>我算預期支出時，<b>最少</b>＝已經確定要付的金額；<b>最多</b>＝假設還能轉的卡全部拿到結算上限。</span></li>
+<li><span class="sn">9</span><span><b>從未轉過就到期</b>的卡，我不算進任何支出。</span></li>
+<li><span class="sn">10</span><span>已過期待結算超過 <b>{N} 天</b>、或派彩失敗超過 <b>{M} 小時</b>的卡，我標成<b>呆帳</b>（N、M 見 <a href="#A5">待確認 Q2</a>）。</span></li>
+<li><span class="sn">11</span><span>查詢與匯出<b>只讀資料</b>，不會改變任何卡片的狀態。</span></li>
+<li><span class="sn">12</span><span>每次匯出，我記下是誰、什麼時間、用了哪些篩選條件、匯出幾筆。</span></li>
+</ol>
+</section>
+<section class="section" id="scope"><div class="section-head"><span class="section-num">02</span><h2>v1 做／不做</h2></div>
+<p class="section-dek">本版只做「查得到、算得出、匯得出」。查詢頁只看不改。</p>
+<div class="scope">
+<div><h4>✔ 本版要做</h4><ul>
+<li>後台新增「FREE SPIN卡查詢」頁</li>
+<li>查詢條件：線路、幣別、活動、發放卡、發卡日期、狀態（可多選）、玩家帳號、卡序號</li>
+<li>統計摘要（依幣別）：發出張數、各狀態張數、已支出、預期支出（最少～最多）、呆帳</li>
+<li>卡片明細列表（分頁、排序）</li>
+<li>呆帳標示與一鍵篩選</li>
+<li>匯出 CSV（目前篩選結果）</li>
+<li>匯出紀錄</li>
+</ul></div>
+<div><h4>✘ 本版不做</h4><ul>
+<li>在查詢頁手動結算、補派彩、作廢或補發卡片</li>
+<li>用遊戲 RTP 推算的「預估支出」（見 <a href="#A5">待確認 Q4</a>）</li>
+<li>不同幣別換匯後合計</li>
+<li>讓客戶自己登入查看，或自動寄送報表給客戶</li>
+<li>集成商發的 AWC 免費卡（不是 FREE SPIN 卡，不在本頁）</li>
+<li>趨勢圖表（發卡量與獎勵產出仍由數據組 Tableau 觀測）</li>
+<li>單張卡每一局的明細（照舊在「投注資料查詢」與玩家遊戲歷程查）</li>
+<li>修改 FREE SPIN 卡本身的結算規則</li>
+</ul></div>
+</div>
+<div class="callout info">卡片狀態值對照、技術邊界、驗收情境與待確認事項放在 <a href="#dev">開發補充</a> 分頁。FREE SPIN 卡本身的規則（發卡、結算、上限）以《FREE SPIN 卡 規格書 V2.0》為準，本文件不重寫。</div>
+</section>
+</main></div>
+
+<!-- ================= 名詞與規則 ================= -->
+<div class="page" id="rules" data-tab="rules"><nav class="rail"><a href="#glossary"><span class="n">01</span>名詞定義</a><a href="#status-rule"><span class="n">02</span>卡片狀態</a><a href="#money-rule"><span class="n">03</span>金額怎麼算</a><a href="#baddebt-rule"><span class="n">04</span>呆帳規則</a><a href="#common-rule"><span class="n">05</span>共用規則</a><a href="#cross-edge"><span class="n">06</span>跨畫面異常狀態</a></nav><main class="main">
+<section class="section" id="glossary"><div class="section-head"><span class="section-num">01</span><h2>名詞定義</h2></div>
+<p class="section-dek">全文用語以本表為準。FREE SPIN 卡相關名詞沿用《FREE SPIN 卡 規格書 V2.0》。</p>
+<table class="spec-table"><thead><tr><th style="width:180px">名詞</th><th>意思</th></tr></thead><tbody>
+<tr><td><strong>FREE SPIN 卡</strong></td><td>玩家從抽寶箱抽到、放在背包的免費旋轉票券。本頁查的就是每一張發到玩家手上的卡。</td></tr>
+<tr><td><strong>發放卡</strong></td><td>營運在後台建立的卡片款式（獎勵道具 ID，格式 RWD_FS_xxxx）。一張發放卡會發給很多玩家。</td></tr>
+<tr><td><strong>卡序號</strong></td><td>每一張發到玩家手上的卡各自的編號，例：RWD_FS_1016_KQJE1KKCV2。</td></tr>
+<tr><td><strong>每轉押注／次數</strong></td><td>這張卡每轉一次的固定押注、整張卡可轉的局數。明細顯示「已轉／總次數」，例：6／10。</td></tr>
+<tr><td><strong>累積贏分</strong></td><td>這張卡到目前為止每一局贏分的加總，還沒結算前不會進玩家錢包。</td></tr>
+<tr><td><strong>結算上限</strong></td><td>每轉押注 × 次數 × 封頂倍數。整張卡最多能拿到的金額。</td></tr>
+<tr><td><strong>結算金額</strong></td><td>整張卡結束時實際入帳的金額＝累積贏分與結算上限取較小者。</td></tr>
+<tr><td><strong>已支出</strong></td><td>已經結算、已經入帳給玩家的金額加總。</td></tr>
+<tr><td><strong>預期支出</strong></td><td>還沒入帳、但之後可能要付的金額，用「最少～最多」範圍表示，算法見 <a href="#money-rule">金額怎麼算</a>。</td></tr>
+<tr><td><strong>呆帳</strong></td><td>金額已經確定、但遲遲沒有入帳給玩家的卡（過期很久玩家沒回來、或派彩一直失敗），認定方式見 <a href="#baddebt-rule">呆帳規則</a>。</td></tr>
+<tr><td><strong>未使用就到期</strong></td><td>一次都沒轉就過期的卡。依 FREE SPIN 卡規則不結算，不算任何支出。</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="status-rule"><div class="section-head"><span class="section-num">02</span><h2>卡片狀態</h2></div>
+<p class="section-dek">沿用 Server 現有的 7 種卡片狀態。每種狀態的錢算在哪一項，以本表為準。</p>
+<div class="flow-wrap"><div class="flow-v">
+<div class="flow-step"><div class="flow-step-num">發卡</div><div class="flow-step-title">未生效</div><div class="flow-step-desc">還沒到開始時間（玩家背包顯示「待啟動」）。</div></div>
+<div class="flow-arrow-down">↓ 到開始時間</div>
+<div class="flow-step"><div class="flow-step-title">可使用</div><div class="flow-step-desc">已在有效期內，一次都還沒轉。</div></div>
+<div class="flow-arrow-down">↓ 轉第一次</div>
+<div class="flow-step highlight"><div class="flow-step-title">使用中</div><div class="flow-step-desc">已轉過、還有次數、還沒到期。</div></div>
+<div class="flow-arrow-down">↓ 次數用完／玩家提前結算 → 已領獎　　↓ 到期時玩家不在遊戲中 → 已過期待結算（等玩家下次登入才結算）</div>
+<div class="flow-step warn"><div class="flow-step-title">已過期待結算 · 領取中（派彩失敗）</div><div class="flow-step-desc">金額已經確定、還沒入帳。派彩失敗時系統會自動重試。</div></div>
+<div class="flow-arrow-down">↓ 入帳成功</div>
+<div class="flow-step success"><div class="flow-step-title">已領獎 · 過期已結算</div><div class="flow-step-desc">已入帳，這張卡結束。</div></div>
+</div></div>
+<table class="spec-table"><thead><tr><th style="width:150px">狀態</th><th>什麼時候是這個狀態</th><th style="width:150px">金額確定了嗎</th><th style="width:210px">算在哪一項</th></tr></thead><tbody>
+<tr><td><strong>未生效</strong></td><td>已發卡，還沒到開始時間</td><td>還沒有金額</td><td>預期支出「最多」（以結算上限計）</td></tr>
+<tr><td><strong>可使用</strong></td><td>在有效期內，一次都還沒轉</td><td>還沒有金額</td><td>預期支出「最多」（以結算上限計）</td></tr>
+<tr><td><strong>使用中</strong></td><td>至少轉過一次，還有次數，還沒到期</td><td>只確定一部分：累積贏分只會增加</td><td>「最少」計累積贏分（不超過上限）；「最多」計結算上限</td></tr>
+<tr><td><strong>已過期待結算</strong></td><td>卡已到期、玩家當時不在遊戲中，要等玩家下次登入才結算入帳</td><td>確定</td><td>預期支出「最少」與「最多」都計；超過 {N} 天＝呆帳</td></tr>
+<tr><td><strong>領取中（派彩失敗）</strong></td><td>已結算，但入帳失敗，系統自動重試中</td><td>確定</td><td>預期支出「最少」與「最多」都計；超過 {M} 小時＝呆帳</td></tr>
+<tr><td><strong>已領獎</strong></td><td>次數用完或玩家提前結算，已入帳</td><td>確定、已付</td><td>已支出</td></tr>
+<tr><td><strong>過期已結算</strong></td><td>到期後已結算入帳</td><td>確定、已付</td><td>已支出</td></tr>
+</tbody></table>
+<div class="callout warn"><strong>待確認：</strong>「未使用就到期」的卡在 Server 是哪一個狀態、結算金額記多少，要跟 Server 確認（見 <a href="#A5">待確認 Q1</a>）。不論是哪個狀態，這種卡都<b>不算任何支出、也不算呆帳</b>；明細的狀態欄後面加註「未使用」。</div>
+</section>
+
+<section class="section" id="money-rule"><div class="section-head"><span class="section-num">03</span><h2>金額怎麼算</h2></div>
+<p class="section-dek">預期支出不猜玩家會贏多少，只給「最少一定要付」和「最多可能付」兩個確定的數字。</p>
+<table class="spec-table"><thead><tr><th style="width:200px">項目</th><th>算法</th><th style="width:240px">回答什麼問題</th></tr></thead><tbody>
+<tr><td><strong>已支出</strong></td><td>「已領獎」＋「過期已結算」的結算金額加總</td><td>到目前為止實際付了多少</td></tr>
+<tr><td><strong>預期支出（最少）</strong></td><td>「已過期待結算」＋「領取中」的確定金額，加上「使用中」的累積贏分（每張不超過結算上限）</td><td>之後<b>至少</b>還要付多少</td></tr>
+<tr><td><strong>預期支出（最多）</strong></td><td>「已過期待結算」＋「領取中」的確定金額，加上「未生效」「可使用」「使用中」每張卡的結算上限</td><td>最壞情況下<b>最多</b>還要付多少</td></tr>
+<tr><td><strong>呆帳</strong></td><td>符合 <a href="#baddebt-rule">呆帳規則</a> 的卡的確定金額加總（已包含在預期支出裡，另外拉出來看）</td><td>哪些錢卡住沒付出去</td></tr>
+</tbody></table>
+<div class="sub-title">範例（幣別 PHP，每張卡結算上限 ₱1,000）</div>
+<table class="spec-table"><thead><tr><th>卡</th><th>狀態</th><th>累積贏分／結算金額</th><th>已支出</th><th>預期最少</th><th>預期最多</th></tr></thead><tbody>
+<tr><td>A</td><td>未生效</td><td>—</td><td>0</td><td>0</td><td>1,000</td></tr>
+<tr><td>B</td><td>可使用</td><td>—</td><td>0</td><td>0</td><td>1,000</td></tr>
+<tr><td>C</td><td>使用中</td><td>累積 350</td><td>0</td><td>350</td><td>1,000</td></tr>
+<tr><td>D</td><td>使用中</td><td>累積 1,350（已超過上限）</td><td>0</td><td>1,000</td><td>1,000</td></tr>
+<tr><td>E</td><td>已過期待結算</td><td>確定 200</td><td>0</td><td>200</td><td>200</td></tr>
+<tr><td>F</td><td>領取中（派彩失敗）</td><td>確定 500</td><td>0</td><td>500</td><td>500</td></tr>
+<tr><td>G</td><td>已領獎</td><td>結算 800</td><td>800</td><td>0</td><td>0</td></tr>
+<tr><td>H</td><td>過期已結算（未使用）</td><td>—</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td colspan="3"><strong>合計</strong></td><td><strong>₱800</strong></td><td><strong>₱2,050</strong></td><td><strong>₱4,700</strong></td></tr>
+</tbody></table>
+<div class="callout">畫面上的預期支出顯示為「₱2,050.00 ～ ₱4,700.00」。「未生效」「可使用」的卡如果最後沒被使用就到期，實際支出會落在範圍的下緣。</div>
+</section>
+
+<section class="section" id="baddebt-rule"><div class="section-head"><span class="section-num">04</span><h2>呆帳規則</h2></div>
+<p class="section-dek">呆帳＝金額已經確定，但超過一段時間還沒入帳給玩家。</p>
+<table class="spec-table"><thead><tr><th style="width:190px">狀態</th><th>超過多久算呆帳</th><th>為什麼會卡住</th></tr></thead><tbody>
+<tr><td><strong>已過期待結算</strong></td><td>到期後超過 <b>{N} 天</b>（建議 30 天，見 <a href="#A5">Q2</a>）</td><td>依 FREE SPIN 卡規則，玩家不在遊戲中時到期的卡，要等玩家下次登入才結算；玩家一直沒回來，這筆錢就一直掛著。</td></tr>
+<tr><td><strong>領取中（派彩失敗）</strong></td><td>派彩失敗後超過 <b>{M} 小時</b>（建議 24 小時，見 <a href="#A5">Q2</a>）</td><td>系統自動重試一直沒成功，可能是錢包或集成商端有問題，需要人工追查。</td></tr>
+</tbody></table>
+<div class="callout warn"><strong>本版只負責「標出來」</strong>，不在查詢頁處理呆帳。「已過期待結算的卡要不要在一段時間後自動結算」屬於 FREE SPIN 卡結算規則的修改，見 <a href="#A5">待確認 Q3</a>。</div>
+</section>
+
+<section class="section" id="common-rule"><div class="section-head"><span class="section-num">05</span><h2>共用規則</h2></div>
+<p class="section-dek">整個功能都適用的規則。</p>
+<table class="spec-table"><thead><tr><th style="width:170px">項目</th><th>規則</th></tr></thead><tbody>
+<tr><td><strong>幣別</strong></td><td>所有金額依幣別分開統計與顯示，不加總、不換匯。金額前面加幣別符號或代碼。</td></tr>
+<tr><td><strong>統計範圍</strong></td><td>統計摘要以「目前篩選條件下的全部卡片」計算，不是只算畫面上這一頁。</td></tr>
+<tr><td><strong>時間</strong></td><td>一律 UTC+8，格式 YYYY-MM-DD HH:mm:ss。</td></tr>
+<tr><td><strong>資料時間</strong></td><td>畫面顯示「資料時間：查詢當下的時間」。卡片狀態會一直變，以重新查詢的結果為準。</td></tr>
+<tr><td><strong>只讀</strong></td><td>查詢與匯出不會改變任何卡片狀態，也不會觸發結算。</td></tr>
+<tr><td><strong>權限</strong></td><td>誰能看、誰能匯出，見 <a href="#A5">待確認 Q6</a>（明細含玩家帳號）。</td></tr>
+<tr><td><strong>數字格式</strong></td><td>金額千分位，小數位數沿用各幣別設定，例：₱1,234.50。</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="cross-edge"><div class="section-head"><span class="section-num">06</span><h2>跨畫面異常狀態</h2></div>
+<p class="section-dek">牽涉卡片本身結算流程的狀況。</p>
+<table class="spec-table"><thead><tr><th>狀況</th><th>系統怎麼處理</th><th>營運看到什麼</th></tr></thead><tbody>
+<tr><td>查詢後，玩家剛好把卡轉完或結算了</td><td>畫面不會自己更新，重新查詢才會看到新狀態。</td><td>「資料時間」提醒資料是哪個時間點的。</td></tr>
+<tr><td>玩家一直沒登入，卡停在已過期待結算</td><td>維持原狀態；超過 {N} 天標為呆帳。</td><td>明細狀態欄出現「呆帳」標籤；統計摘要呆帳金額增加。</td></tr>
+<tr><td>派彩一直失敗</td><td>系統照舊自動重試；超過 {M} 小時標為呆帳。</td><td>同上。重試成功後自動變成已領獎／過期已結算，呆帳標籤消失。</td></tr>
+<tr><td>呆帳卡後來結算成功</td><td>移出呆帳，金額改算進已支出。</td><td>重新查詢後呆帳金額減少、已支出增加。</td></tr>
+</tbody></table>
+</section>
+</main></div>
+
+<!-- ================= 後台查詢頁 ================= -->
+<div class="page" id="admin" data-tab="admin"><nav class="rail"><a href="#pg-query"><span class="n">01</span>查詢頁</a><a class="lv2" href="#pg-query-a">Ⓐ 查詢條件</a><a class="lv2" href="#pg-query-b">Ⓑ 快速篩選</a><a class="lv2" href="#pg-query-c">Ⓒ 統計摘要</a><a class="lv2" href="#pg-query-d">Ⓓ 卡片明細</a><a class="lv2" href="#pg-query-e">Ⓔ 匯出 CSV</a><a href="#admin-edge"><span class="n">02</span>異常狀態</a></nav><main class="main">
+<div class="callout info">目前還沒有原型，下圖為線框示意（數字為範例）。原型做好後換成原型截圖；示意與內文不一致時以內文為準。</div>
+
+<section class="section" id="pg-query"><div class="section-head"><span class="section-num">01</span><h2>查詢頁</h2></div>
+<p class="section-dek">入口：後台 → CRM活動 → FREE SPIN卡查詢（新增選單項目，放在「FREE SPIN卡」下面）。</p>
+<div class="mock">
+<div class="mk-title">FREE SPIN卡查詢</div>
+<div class="rel"><span class="rb">Ⓐ</span>
+<div class="mk-row">線路 <span class="mk-sel">全部 ▾</span> 幣別 <span class="mk-sel">全部 ▾</span> 活動 <span class="mk-sel">全部 ▾</span> 發放卡 <span class="mk-sel">全部 ▾</span></div>
+<div class="mk-row">發卡日期 <span class="mk-sel">2026-12-01 ～ 2026-12-10</span> 狀態 <span class="mk-sel">未結算（5）▾</span> 玩家帳號 <span class="mk-sel">&nbsp;</span> 卡序號 <span class="mk-sel">&nbsp;</span> <span class="mk-btn">查詢</span> <span class="mk-btn ghost">清除</span></div>
+</div>
+<div class="rel" style="margin-top:12px"><span class="rb">Ⓑ</span>
+<div class="mk-row"><span class="mk-pill">全部</span><span class="mk-pill on">未結算</span><span class="mk-pill">已結算</span><span class="mk-pill">⚠ 呆帳</span><span class="mk-hint" style="margin-left:auto">資料時間：2026-12-10 14:32:05</span></div>
+</div>
+<div class="rel" style="margin-top:12px"><span class="rb">Ⓒ</span>
+<table class="mk-tbl"><thead><tr><th>幣別</th><th>發出張數</th><th>未結算張數</th><th>已支出</th><th>預期支出（最少～最多）</th><th>呆帳（張數／金額）</th></tr></thead><tbody>
+<tr><td>PHP</td><td>1,240</td><td>386</td><td>₱182,400.00</td><td>₱21,350.00 ～ ₱96,800.00</td><td class="chg">12 張／₱3,420.00</td></tr>
+<tr><td>THB</td><td>530</td><td>102</td><td>฿64,210.00</td><td>฿8,900.00 ～ ฿31,500.00</td><td>0 張／฿0.00</td></tr>
+</tbody></table>
+<div class="mk-hint">PHP 各狀態：未生效 20 · 可使用 210 · 使用中 98 · 已過期待結算 50 · 領取中 8 · 已領獎 700 · 過期已結算 154</div>
+</div>
+<div class="rel" style="margin-top:12px"><span class="rb">Ⓓ</span>
+<div class="mk-row"><span class="mk-hint">共 488 筆 · 每頁 50 筆</span><span class="rel" style="margin-left:auto"><span class="rb" style="left:-26px">Ⓔ</span><span class="mk-btn ghost">匯出 CSV</span></span></div>
+<table class="mk-tbl"><thead><tr><th>卡序號</th><th>玩家帳號</th><th>線路</th><th>幣別</th><th>活動 ID</th><th>發放卡</th><th>每轉押注</th><th>已轉／總次數</th><th>累積贏分</th><th>結算上限</th><th>狀態</th><th>到期時間</th><th>結算金額</th></tr></thead><tbody>
+<tr><td>RWD_FS_1016_KQJE1KKCV2</td><td>ph_player01</td><td>AWS081</td><td>PHP</td><td>CHEST0601</td><td>3★ 標準卡</td><td>₱5.00</td><td>6／10</td><td>₱120.00</td><td>₱500.00</td><td><span class="mk-pill">使用中</span></td><td>2026-12-15 23:59:59</td><td>—</td></tr>
+<tr><td>RWD_FS_1016_ZCN4Z2A8RN</td><td>ph_player88</td><td>AWS081</td><td>PHP</td><td>CHEST0601</td><td>3★ 標準卡</td><td>₱5.00</td><td>4／10</td><td>₱60.00</td><td>₱500.00</td><td><span class="mk-pill">已過期待結算</span> <span class="mk-pill" style="color:var(--warn)">⚠ 呆帳</span></td><td>2026-11-02 23:59:59</td><td>—</td></tr>
+<tr><td>RWD_FS_1006_M2QX81LTB0</td><td>ph_player12</td><td>AWS081</td><td>PHP</td><td>CHEST0522</td><td>1★ 入門卡</td><td>₱1.00</td><td>0／10</td><td>₱0.00</td><td>₱100.00</td><td><span class="mk-pill">可使用</span></td><td>2026-12-12 23:59:59</td><td>—</td></tr>
+</tbody></table>
+</div>
+</div>
+
+<div class="region-detail" id="pg-query-a"><h4><span class="region-td">Ⓐ</span>查詢條件<span class="rd-func">縮小要看的卡片範圍。</span></h4><div class="rd-cols">
+<div><div class="rd-label">限制與規則</div><ul class="rd-list">
+<li>線路、幣別、活動、發放卡：下拉選單，可多選，可輸入文字搜尋；預設「全部」。</li>
+<li>發卡日期：日期區間，預設「本月 1 日～今天」；最長可選範圍見 <a href="#A5">Q5</a>。</li>
+<li>狀態：7 種狀態可多選；選單最上面有「未結算（5）」「已結算（2）」兩個快速勾選；預設全部。</li>
+<li>玩家帳號、卡序號：完整比對；填了卡序號時，其他條件不套用。</li>
+<li>按「查詢」才送出；「清除」恢復所有預設值。</li>
+</ul></div>
+<div><div class="rd-label">防呆與錯誤</div><ul class="rd-list">
+<li>日期區間超過上限 → 「發卡日期最多只能查 {X} 個月」，不能查詢。</li>
+<li>開始日晚於結束日 → 「開始日期不能晚於結束日期」。</li>
+<li>查無資料 → 統計摘要與明細都顯示「沒有符合條件的卡片」。</li>
+</ul></div></div></div>
+
+<div class="region-detail" id="pg-query-b"><h4><span class="region-td">Ⓑ</span>快速篩選<span class="rd-func">一鍵切換常用的狀態組合。</span></h4><div class="rd-cols">
+<div><div class="rd-label">限制與規則</div><ul class="rd-list">
+<li>全部／未結算（未生效、可使用、使用中、已過期待結算、領取中）／已結算（已領獎、過期已結算）／⚠ 呆帳。</li>
+<li>點了會同步改掉 Ⓐ 的狀態條件並立即查詢；其他條件保留。</li>
+<li>右側顯示「資料時間」。</li>
+</ul></div>
+<div><div class="rd-label">防呆與錯誤</div><ul class="rd-list">
+<li>查詢中按鈕反灰，避免連點重複查詢。</li>
+</ul></div></div></div>
+
+<div class="region-detail" id="pg-query-c"><h4><span class="region-td">Ⓒ</span>統計摘要<span class="rd-func">一眼看出發了多少、付了多少、還可能付多少、卡住多少。</span></h4><div class="rd-cols">
+<div><div class="rd-label">限制與規則</div><ul class="rd-list">
+<li>一個幣別一列；欄位：幣別／發出張數／未結算張數／已支出／預期支出（最少～最多）／呆帳（張數／金額）。</li>
+<li>每一列下方小字列出該幣別 7 種狀態各幾張。</li>
+<li>各金額算法依 <a href="#money-rule">金額怎麼算</a>；以目前篩選條件的全部卡片計算，不受明細分頁影響。</li>
+<li>呆帳張數大於 0 時以紅字顯示；點呆帳數字等於按 Ⓑ 的「⚠ 呆帳」。</li>
+</ul></div>
+<div><div class="rd-label">防呆與錯誤</div><ul class="rd-list">
+<li>統計算不出來（例如逾時）→ 摘要區顯示「統計資料載入失敗，請重新查詢」，明細仍照常顯示。</li>
+</ul></div></div></div>
+
+<div class="region-detail" id="pg-query-d"><h4><span class="region-td">Ⓓ</span>卡片明細<span class="rd-func">一列一張卡，對帳與客訴時查單張。</span></h4><div class="rd-cols">
+<div><div class="rd-label">限制與規則</div><ul class="rd-list">
+<li>欄位：卡序號／玩家帳號／線路／幣別／活動 ID／發放卡（星級＋發放卡名稱）／每轉押注／已轉／總次數／累積贏分／結算上限／狀態／發卡時間／開始時間／到期時間／結算金額／結算時間。</li>
+<li>沒有值的欄位顯示「—」（例：未結算的卡沒有結算金額）。</li>
+<li>呆帳卡在狀態後面加紅色「⚠ 呆帳」標籤；未使用就到期的卡加「未使用」標籤。</li>
+<li>預設依發卡時間由新到舊；可依發卡時間、到期時間、累積贏分、結算金額排序。</li>
+<li>每頁 50 筆，可切換 50／100 筆。</li>
+<li>卡序號旁有複製鈕，方便到「投注資料查詢」查這張卡的每一局。</li>
+</ul></div>
+<div><div class="rd-label">防呆與錯誤</div><ul class="rd-list">
+<li>表格太寬時左右捲動，卡序號欄固定在最左邊。</li>
+</ul></div></div></div>
+
+<div class="region-detail" id="pg-query-e"><h4><span class="region-td">Ⓔ</span>匯出 CSV<span class="rd-func">把目前篩選結果交給商務或客戶對帳。</span></h4><div class="rd-cols">
+<div><div class="rd-label">限制與規則</div><ul class="rd-list">
+<li>匯出內容＝目前篩選條件下的<b>全部</b>明細（不是只有這一頁），欄位同 Ⓓ，另加一欄「是否呆帳」。</li>
+<li>檔案最上面幾行放統計摘要與匯出條件、資料時間；接著是明細。</li>
+<li>檔名：FS卡查詢_{匯出日期時間}.csv，例：FS卡查詢_20261210_1432.csv。</li>
+<li>每次匯出寫一筆匯出紀錄（見 <a href="#ev-list">事件紀錄</a>）。</li>
+</ul></div>
+<div><div class="rd-label">防呆與錯誤</div><ul class="rd-list">
+<li>沒有資料時按鈕反灰。</li>
+<li>筆數超過上限（見 <a href="#A5">Q5</a>）→ 「資料超過 {上限} 筆，請縮小查詢範圍後再匯出」。</li>
+<li>匯出中按鈕顯示「匯出中…」並反灰。</li>
+</ul></div></div></div>
+</section>
+
+<section class="section" id="admin-edge"><div class="section-head"><span class="section-num">02</span><h2>異常狀態</h2></div>
+<p class="section-dek">只發生在查詢頁的狀況。</p>
+<table class="spec-table"><thead><tr><th>狀況</th><th>系統怎麼處理</th><th>營運看到什麼</th></tr></thead><tbody>
+<tr><td>連點查詢或匯出</td><td>只送一次。</td><td>按鈕反灰，顯示「查詢中…」「匯出中…」。</td></tr>
+<tr><td>查詢逾時</td><td>中止這次查詢。</td><td>「查詢逾時，請縮小查詢範圍後再試」。</td></tr>
+<tr><td>登入逾時</td><td>不顯示資料。</td><td>導回登入頁。</td></tr>
+<tr><td>沒有權限的帳號開這一頁</td><td>不顯示資料。</td><td>選單看不到這一頁；直接輸入網址時顯示「沒有權限」。</td></tr>
+<tr><td>篩選的線路之後被停用或刪除</td><td>照樣查得到這條線路發過的卡。</td><td>線路名稱後加「（已停用）」。</td></tr>
+</tbody></table>
+</section>
+</main></div>
+
+<!-- ================= 事件紀錄 ================= -->
+<div class="page" id="events" data-tab="events"><nav class="rail"><a href="#ev-list"><span class="n">01</span>事件紀錄</a></nav><main class="main">
+<section class="section" id="ev-list"><div class="section-head"><span class="section-num">01</span><h2>事件紀錄</h2></div>
+<p class="section-dek">要留下哪些紀錄、為了回答什麼問題。紀錄的欄位格式由開發決定。</p>
+<div class="ev-box">
+<div class="ev"><div class="ev-name">匯出紀錄（新增）</div><div>誰、什麼時間、用了哪些篩選條件、匯出幾筆——明細含玩家帳號，資料外流或客戶拿到的數字對不上時，查「當時是誰、用什麼條件匯的」。</div></div>
+</div>
+<div class="callout">卡片本身的發卡、每一局、結算紀錄沿用《FREE SPIN 卡 規格書 V2.0》的事件紀錄，本頁只讀取，不新增。</div>
+</section>
+</main></div>
+
+<!-- ================= 文案 ================= -->
+<div class="page" id="copy" data-tab="copy"><nav class="rail"><a href="#copy-ui"><span class="n">01</span>後台文案</a></nav><main class="main">
+<section class="section" id="copy-ui"><div class="section-head"><span class="section-num">01</span><h2>後台文案</h2></div>
+<p class="section-dek">後台只做繁體中文。這是本功能唯一的文案來源。</p>
+<table class="spec-table"><thead><tr><th style="width:260px">什麼情況</th><th>文案</th></tr></thead><tbody>
+<tr><td>選單／頁面名稱</td><td>FREE SPIN卡查詢</td></tr>
+<tr><td>快速篩選</td><td>全部／未結算／已結算／⚠ 呆帳</td></tr>
+<tr><td>狀態名稱</td><td>未生效／可使用／使用中／已過期待結算／領取中（派彩失敗）／已領獎／過期已結算</td></tr>
+<tr><td>標籤</td><td>⚠ 呆帳／未使用</td></tr>
+<tr><td>統計摘要欄位</td><td>幣別／發出張數／未結算張數／已支出／預期支出（最少～最多）／呆帳（張數／金額）</td></tr>
+<tr><td>預期支出說明（滑過 ⓘ）</td><td>最少：已確定要付的金額。最多：假設所有還能轉的卡都拿到結算上限。</td></tr>
+<tr><td>呆帳說明（滑過 ⓘ）</td><td>已過期超過 {N} 天仍未結算，或派彩失敗超過 {M} 小時的卡。</td></tr>
+<tr><td>資料時間</td><td>資料時間：{YYYY-MM-DD HH:mm:ss}</td></tr>
+<tr><td>查無資料</td><td>沒有符合條件的卡片</td></tr>
+<tr><td>日期超過上限</td><td>發卡日期最多只能查 {X} 個月</td></tr>
+<tr><td>日期顛倒</td><td>開始日期不能晚於結束日期</td></tr>
+<tr><td>查詢中／匯出中</td><td>查詢中…／匯出中…</td></tr>
+<tr><td>查詢逾時</td><td>查詢逾時，請縮小查詢範圍後再試</td></tr>
+<tr><td>統計載入失敗</td><td>統計資料載入失敗，請重新查詢</td></tr>
+<tr><td>匯出超過上限</td><td>資料超過 {上限} 筆，請縮小查詢範圍後再匯出</td></tr>
+<tr><td>沒有權限</td><td>沒有權限</td></tr>
+<tr><td>線路已停用</td><td>{線路}（已停用）</td></tr>
+</tbody></table>
+</section>
+</main></div>
+
+<!-- ================= 開發補充 ================= -->
+<div class="page" id="dev" data-tab="dev"><nav class="rail"><a href="#A1"><span class="n">A1</span>開發前置條件</a><a href="#A2"><span class="n">A2</span>技術邊界</a><a href="#A3"><span class="n">A3</span>驗收情境</a><a href="#A4"><span class="n">A4</span>上線前檢查清單</a><a href="#A5"><span class="n">A5</span>待確認事項</a></nav><main class="main">
+<div class="callout info">這一頁給工程與 QA，是前面各分頁的技術補充。內容衝突時以前面分頁為準。</div>
+
+<section class="section" id="A1"><div class="section-head"><span class="section-num">A1</span><h2>開發前置條件（基礎建設）</h2></div>
+<p class="section-dek">這幾項沒先確認，查詢頁做不出來或數字會算錯。</p>
+<table class="spec-table"><thead><tr><th>🏗 項目</th><th>要做到什麼</th><th>沒先做會卡什麼</th></tr></thead><tbody>
+<tr><td><strong>卡片狀態查詢</strong></td><td>Server 已有依顯示狀態查詢卡片的功能（7 種狀態、可多選）。需確認能否再依線路、幣別、活動、發放卡、發卡日期、玩家帳號、卡序號篩選，並回傳 <a href="#pg-query-d">卡片明細</a> 的所有欄位。</td><td>明細欄位不齊，對帳時還是要另外請工程查資料。</td></tr>
+<tr><td><strong>依幣別統計</strong></td><td>後端依目前篩選條件，算出各幣別的張數與金額（已支出、預期最少、預期最多、呆帳）。由後端算完整結果，前端不自己加總分頁資料。</td><td>前端只拿到一頁 50 筆，加總會錯。</td></tr>
+<tr><td><strong>呆帳判斷需要的時間</strong></td><td>每張卡要取得「到期時間」，派彩失敗的卡要取得「第一次派彩失敗的時間」。</td><td>判斷不出卡住多久，呆帳標不出來。</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="A2"><div class="section-head"><span class="section-num">A2</span><h2>技術邊界</h2></div>
+<p class="section-dek">工程實作時要遵守的範圍。</p>
+<div class="sub-title">卡片狀態值對照</div>
+<table class="spec-table"><thead><tr><th style="width:80px">狀態值</th><th style="width:170px">畫面名稱</th><th>Server 原註解</th><th style="width:110px">快速篩選歸類</th></tr></thead><tbody>
+<tr><td class="mono">1</td><td>未生效</td><td>未生效</td><td>未結算</td></tr>
+<tr><td class="mono">2</td><td>可使用</td><td>可使用（有效期內，尚未轉過）</td><td>未結算</td></tr>
+<tr><td class="mono">3</td><td>使用中</td><td>使用中（有效期內，已轉過）</td><td>未結算</td></tr>
+<tr><td class="mono">4</td><td>已過期待結算</td><td>已過期待結算</td><td>未結算</td></tr>
+<tr><td class="mono">5</td><td>已領獎</td><td>已領獎</td><td>已結算</td></tr>
+<tr><td class="mono">6</td><td>過期已結算</td><td>過期已結算</td><td>已結算</td></tr>
+<tr><td class="mono">7</td><td>領取中（派彩失敗）</td><td>領取中（派彩失敗，等待重試）</td><td>未結算</td></tr>
+</tbody></table>
+<div class="callout">現行查詢的狀態參數可重複帶入（例：<code>status=2&amp;status=3</code>），不帶等於全部。</div>
+<table class="spec-table"><thead><tr><th style="width:190px">項目</th><th>說明</th></tr></thead><tbody>
+<tr><td><strong>只讀</strong></td><td>查詢與匯出只讀資料，不能觸發結算、重試派彩或改變任何狀態。</td></tr>
+<tr><td><strong>金額來源</strong></td><td>已結算的卡用結算注單上的實際入帳金額；未結算的卡用累積贏分與結算上限取較小者（使用中、已過期待結算、領取中）。</td></tr>
+<tr><td><strong>未使用就到期</strong></td><td>已轉次數＝0 的過期卡，不計入已支出、預期支出與呆帳，不論 Server 狀態值是哪一個（見 <a href="#A5">Q1</a>）。</td></tr>
+<tr><td><strong>呆帳判斷</strong></td><td>狀態 4 且「現在時間 − 到期時間」> N 天；或狀態 7 且「現在時間 − 第一次派彩失敗時間」> M 小時。N、M 做成 Server 設定值，調整時不用改程式。</td></tr>
+<tr><td><strong>多幣別</strong></td><td>所有加總都以幣別分組，不換匯。</td></tr>
+<tr><td><strong>匯出</strong></td><td>匯出全部符合條件的資料；筆數超過上限時拒絕並回傳原因。CSV 用 UTF-8（含 BOM），讓 Excel 打開中文不會變亂碼。</td></tr>
+<tr><td><strong>效能</strong></td><td>發卡日期區間設上限，避免一次掃描全部歷史資料（見 <a href="#A5">Q5</a>）。</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="A3"><div class="section-head"><span class="section-num">A3</span><h2>驗收情境</h2></div>
+<p class="section-dek">QA 與企劃都能照著重演。</p>
+<table class="spec-table"><thead><tr><th style="width:150px">情境</th><th>前提</th><th>動作</th><th>預期結果</th></tr></thead><tbody>
+<tr><td colspan="4"><strong>查詢與統計</strong></td></tr>
+<tr><td>結算前查得到</td><td>玩家剛抽到一張 FREE SPIN 卡、還沒轉</td><td>用卡序號查詢</td><td>查到這張卡，狀態「可使用」，已轉 0／10</td></tr>
+<tr><td>使用中</td><td>玩家用這張卡轉了 6 次，累積 ₱120</td><td>重新查詢</td><td>狀態「使用中」，已轉 6／10，累積贏分 ₱120.00</td></tr>
+<tr><td>統計金額</td><td>準備 <a href="#money-rule">金額怎麼算</a> 範例的 A～H 八張卡</td><td>只篩這八張卡</td><td>已支出 ₱800.00、預期支出 ₱2,050.00 ～ ₱4,700.00</td></tr>
+<tr><td>超過上限</td><td>使用中的卡累積 ₱1,350、上限 ₱1,000</td><td>查詢</td><td>預期最少只算 ₱1,000</td></tr>
+<tr><td>未使用就到期</td><td>一張卡一次都沒轉就過期</td><td>查詢</td><td>狀態後面有「未使用」標籤；不算進任何金額</td></tr>
+<tr><td>多幣別</td><td>同時有 PHP 與 THB 的卡</td><td>不篩幣別查詢</td><td>統計摘要分成 PHP、THB 兩列，金額不加總</td></tr>
+<tr><td>統計不受分頁影響</td><td>符合條件 120 筆</td><td>切到第 2 頁</td><td>統計摘要數字不變</td></tr>
+<tr><td colspan="4"><strong>呆帳</strong></td></tr>
+<tr><td>過期太久</td><td>已過期待結算的卡，到期已超過 N 天</td><td>查詢</td><td>狀態後面有「⚠ 呆帳」；統計摘要呆帳＋1 張</td></tr>
+<tr><td>還沒到門檻</td><td>已過期待結算的卡，到期只過了 N−1 天</td><td>查詢</td><td>沒有呆帳標籤</td></tr>
+<tr><td>派彩失敗太久</td><td>領取中的卡，第一次失敗已超過 M 小時</td><td>按「⚠ 呆帳」</td><td>列表出現這張卡</td></tr>
+<tr><td>呆帳後結算成功</td><td>上一情境之後，玩家登入完成結算</td><td>重新查詢</td><td>狀態變成過期已結算，呆帳標籤消失，金額改算進已支出</td></tr>
+<tr><td colspan="4"><strong>匯出</strong></td></tr>
+<tr><td>匯出全部</td><td>符合條件 120 筆，畫面每頁 50 筆</td><td>按匯出 CSV</td><td>檔案有 120 筆明細與統計摘要；Excel 打開中文正常</td></tr>
+<tr><td>匯出紀錄</td><td>上一情境之後</td><td>查匯出紀錄</td><td>有一筆：帳號、時間、條件、120 筆</td></tr>
+<tr><td>只讀</td><td>任一張使用中的卡</td><td>查詢、匯出各 10 次</td><td>卡片狀態、次數、累積贏分都不變</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="A4"><div class="section-head"><span class="section-num">A4</span><h2>上線前檢查清單</h2></div>
+<p class="section-dek">工程動手前先照這份準備自動測試。</p>
+<table class="spec-table"><thead><tr><th>檢查什麼</th><th>怎麼算通過</th></tr></thead><tbody>
+<tr><td>7 種狀態各準備一張卡，逐一用狀態篩選</td><td>每次只出現對應的那一張；快速篩選「未結算」出現 5 張、「已結算」出現 2 張</td></tr>
+<tr><td>累積贏分＝上限、上限−1、上限＋1</td><td>預期最少分別算 上限、上限−1、上限</td></tr>
+<tr><td>呆帳門檻：剛好 N 天、N 天＋1 秒；剛好 M 小時、M 小時＋1 秒</td><td>只有超過門檻的標成呆帳</td></tr>
+<tr><td>未使用就到期的卡</td><td>三個金額與呆帳都不計</td></tr>
+<tr><td>統計摘要 vs 匯出檔加總</td><td>匯出檔明細自己加總，與統計摘要每一格一致</td></tr>
+<tr><td>多幣別混查</td><td>每個幣別一列，沒有跨幣別的合計</td></tr>
+<tr><td>日期區間上限、匯出筆數上限</td><td>超過時前端與後端都擋，並顯示對應文案</td></tr>
+<tr><td>只讀</td><td>查詢與匯出前後，卡片資料完全一樣</td></tr>
+<tr><td>CSV 開檔</td><td>Excel（Windows、Mac）打開中文正常，金額欄沒有被轉成科學記號</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="A5"><div class="section-head"><span class="section-num">A5</span><h2>待確認事項</h2></div>
+<p class="section-dek">需要 Milu 或對應單位確認後才能定案，確認後寫進前面各分頁。</p>
+<table class="spec-table"><thead><tr><th style="width:50px">#</th><th>問題</th><th>建議</th><th style="width:110px">確認對象</th></tr></thead><tbody>
+<tr><td>Q1</td><td>一次都沒轉就過期的卡，Server 狀態是 4 還是 6？結算金額記 0 還是沒有值？</td><td>不論哪個狀態，都以「已轉次數＝0」判斷為未使用，不計任何金額、不算呆帳。</td><td>Server</td></tr>
+<tr><td>Q2</td><td>呆帳門檻 N（已過期待結算）與 M（派彩失敗）各設多少？</td><td>N＝30 天、M＝24 小時，做成 Server 設定值，之後可調。</td><td>Milu、商務</td></tr>
+<tr><td>Q3</td><td>依現行規則，玩家不在遊戲中時到期的卡要等玩家下次登入才結算（不設掃描排程）。玩家一直不回來，這筆錢就一直掛在帳上，對帳永遠結不清。要不要改成到期一段時間後自動結算？</td><td>屬 FREE SPIN 卡結算規則的修改，本版不做；建議另開需求討論，本版先用呆帳標出來。</td><td>Milu、Server</td></tr>
+<tr><td>Q4</td><td>預期支出要不要另外提供「預估值」（用遊戲 RTP 推算還沒轉的局大概會贏多少）？</td><td>本版不做。一張卡可玩多款遊戲、各遊戲 RTP 不同，推算出來的數字無法對帳；先給最少／最多兩個確定數字。</td><td>Milu</td></tr>
+<tr><td>Q5</td><td>發卡日期最長可查多久？匯出筆數上限多少？</td><td>日期最長 3 個月；匯出上限 50,000 筆。依 Server 實測效能調整。</td><td>Server</td></tr>
+<tr><td>Q6</td><td>哪些帳號可以看這一頁、哪些可以匯出？明細含玩家帳號。</td><td>沿用後台帳號權限管理：「查看」與「匯出」分開兩個權限，商務與營運主管才有匯出權限。</td><td>Milu</td></tr>
+<tr><td>Q7</td><td>要不要讓客戶（例如 AWC）自己查，或定期寄報表給客戶？</td><td>本版不做；先由商務匯出 CSV 提供。</td><td>Milu、商務</td></tr>
+<tr><td>Q8</td><td>統計摘要是即時計算，還是可以接受延遲（例如每 10 分鐘更新一次）？</td><td>對帳要準，建議即時；資料量太大時改為延遲，並在畫面上顯示「資料時間」。</td><td>Server</td></tr>
+</tbody></table>
+</section>
+</main></div>
+
+<!-- ================= 修改紀錄 ================= -->
+<div class="page" id="log" data-tab="log"><nav class="rail"><a href="#revlog"><span class="n">01</span>修改紀錄</a></nav><main class="main">
+<section class="section" id="revlog"><div class="section-head"><span class="section-num">01</span><h2>修改紀錄</h2></div>
+<p class="section-dek">最新在最上方。</p>
+<table class="spec-table"><thead><tr><th>修改日期</th><th>版號</th><th>修改章節</th><th>修改摘要</th></tr></thead><tbody>
+<tr class="hl-row"><td>2026-12-10</td><td>V1.0</td><td>全部</td><td>首次發行（初版草稿）</td></tr>
+</tbody></table>
+</section>
+</main></div>
+
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{ var th=localStorage.getItem('spec-theme'); if(th) root.setAttribute('data-theme',th); }catch(e){}
+  var tb=document.getElementById('theme-btn');
+  if(tb) tb.addEventListener('click',function(){
+    var dark = root.getAttribute('data-theme')==='dark' || (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{ localStorage.setItem('spec-theme',next); }catch(e){}
+  });
+  var pages=[].slice.call(document.querySelectorAll('.page'));
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function show(tid){
+    pages.forEach(function(p){ p.hidden = p.dataset.tab !== tid; });
+    tabs.forEach(function(t){ t.classList.toggle('on', t.dataset.tab === tid); });
+    document.body.classList.toggle('at-home', tid === 'home');
+    var on=document.querySelector('.tab.on'); if(on&&on.parentNode) on.parentNode.scrollLeft=Math.max(0,on.offsetLeft-40);
+  }
+  function go(id,push){
+    var el = id ? document.getElementById(id) : null;
+    if(!el){ show(document.getElementById('home')?'home':pages[0].dataset.tab); window.scrollTo(0,0); return; }
+    if(el.classList.contains('page')){ show(id); window.scrollTo(0,0); }
+    else{
+      var pg=el.closest('.page'); if(pg) show(pg.dataset.tab);
+      var d=el.closest('details'); if(d) d.open=true;
+      requestAnimationFrame(function(){ el.scrollIntoView({block:'start'}); });
+    }
+    if(push){ try{ history.replaceState(null,'','#'+id); }catch(e){} }
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="#"]');
+    if(!a){ var card=e.target.closest&&e.target.closest('[data-go]'); if(card) go(card.dataset.go,true); return; }
+    e.preventDefault(); go(decodeURIComponent(a.getAttribute('href').slice(1)),true);
+  });
+  window.addEventListener('hashchange',function(){ var h=''; try{ h=decodeURIComponent(location.hash.slice(1)); }catch(e){} go(h,false); });
+  var start=''; try{ start=decodeURIComponent(location.hash.slice(1)); }catch(e){} go(start,false);
+  // 幣別頁籤（後台數值表）
+  window.switchTab=function(btn,id){
+    var bar=btn.closest('.tab-bar'); bar.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active'); var c=bar.parentElement;
+    c.querySelectorAll(':scope > .tab-content').forEach(function(x){x.classList.remove('active');});
+    var t=document.getElementById('tab-'+id); if(t) t.classList.add('active');
+  };
+  // 點圖放大
+  var ov=document.createElement('div'); ov.className='lb-overlay';
+  ov.innerHTML='<button class="lb-close" aria-label="關閉">✕</button><img class="lb-img" alt=""><div class="lb-hint">點背景或 ✕ 關閉 · ESC 也可關閉</div>';
+  document.body.appendChild(ov); var img=ov.querySelector('.lb-img');
+  function close(){ ov.classList.remove('on'); }
+  ov.addEventListener('click',function(e){ if(e.target!==img) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  document.querySelectorAll('.shot-frame img').forEach(function(el){ el.addEventListener('click',function(){ img.src=el.src; img.alt=el.alt||''; ov.classList.add('on'); }); });
+})();
+</script>
+</body>
+</html>
