@@ -248,7 +248,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
         start:'2026/12/15 00:00:00', end:'2027/01/14 23:59:59', mod:'2026/12/10 15:3'+(water%10)+':12', by:'admin', reason:'新增水池', water:water }, extra||{});
     };
     return [
-      base('awc', 12000, true, {reason:'開啟自動新增', by:'Milu', mod:'2026/12/11 10:02:45'}),
+      base('awc', 12000, true, {by:'Milu', mod:'2026/12/11 10:02:45'}),
       base('aws081', 50000, true),
       base('aws021', 500, true),
       base('elitebet9myr', 300, true, {t:['2','',''], c:['1%','','']}),
@@ -280,7 +280,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     if(rows.some(function(x){ return x!==r && x.line===r.line && !(np.end<x.start || np.start>x.end); })) return {skip:true, r:r};
     var n=nextWater(r);
     var row=Object.assign({},r,{ id:r.line+'_'+ymd(P(np.start))+'_v1', start:np.start, end:np.end, status:'啟動', spawned:false,
-      mod:F(at), by:'system', reason:'自動新增（'+n.src+'）', water:n.v, t:r.t.slice(), c:r.c.slice() });
+      mod:F(at), by:'system', reason:'新增水池', water:n.v, t:r.t.slice(), c:r.c.slice() });
     rows.push(row);
     return {row:row, n:n, r:r};
   }
@@ -290,18 +290,16 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   var filt={line:'',type:'',status:''};
   function render(){
     $('now-text').textContent=F(NOW);
-    rows.sort(function(a,b){ return a.line===b.line ? (a.start<b.start?-1:1) : (LINES.indexOf(a.line)-LINES.indexOf(b.line)); });
     var tb=$('tbody'); tb.innerHTML='';
     var list=rows.filter(function(r){ return (!filt.line||r.line===filt.line)&&(!filt.type||r.type===filt.type)&&(!filt.status||statusOf(r)===filt.status); });
     if(!list.length){ tb.innerHTML='<tr><td colspan="18" class="empty">沒有符合條件的水池設定</td></tr>'; }
     list.forEach(function(r){
       var st=statusOf(r), tr=document.createElement('tr'); tr.dataset.id=r.id;
-      var rc = r.reason.indexOf('沿用前期')>=0 ? 'reason-fb' : (r.by==='system'?'reason-sys':'');
       tr.innerHTML='<td class="id" title="'+r.id+'">'+r.id+'</td><td>'+r.line+'</td><td>'+r.type+'</td>'+
         '<td>'+r.t[0]+'</td><td>'+r.c[0]+'</td><td>'+r.t[1]+'</td><td>'+r.c[1]+'</td><td>'+r.t[2]+'</td><td>'+r.c[2]+'</td><td>'+r.floor+'</td>'+
         '<td class="col-status"><span class="pill '+(st==='啟動'?'on':st==='待啟動'?'wait':'off')+'">'+st+'</span></td>'+
         '<td class="col-auto"><span class="pill '+(r.auto?'auto':'off')+'">'+(r.auto?'是':'否')+'</span></td>'+
-        '<td class="col-time">'+r.start+'</td><td class="col-time">'+r.end+'</td><td>'+r.mod+'</td><td class="col-by">'+r.by+'</td><td class="col-reason '+rc+'">'+r.reason+'</td>'+
+        '<td class="col-time">'+r.start+'</td><td class="col-time">'+r.end+'</td><td>'+r.mod+'</td><td class="col-by">'+r.by+'</td><td class="col-reason">'+r.reason+'</td>'+
         '<td><div class="ops"><button class="icon-btn" data-edit="'+r.id+'" title="編輯">✎</button><button class="icon-btn" data-del="'+r.id+'" title="刪除">🗑</button></div></td>';
       tb.appendChild(tr);
     });
@@ -414,19 +412,13 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
         start:f.start, end:f.end, mod:now, by:'Milu', reason:'新增水池', water:parseFloat(f.water) };
       rows.push(target);
     } else {
-      var o=editing, reasons=[];
-      if(o.auto!==f.auto) reasons.push(f.auto?'開啟自動新增':'關閉自動新增');
-      if(o.status!==f.status) reasons.push(f.status==='啟動'?'開啟水池規則':'關閉水池規則');
-      if(o.end!==f.end) reasons.push('調整結束時間');
-      if(String(o.water)!==String(parseFloat(f.water))) reasons.push('調整預設水線');
-      if(JSON.stringify(o.t)!==JSON.stringify(f.t) || JSON.stringify(o.c.map(function(c){return (c||'').replace('%','');}))!==JSON.stringify(f.c)) reasons.push('調整閾值/砍牌機率');
-      Object.assign(o,{type:f.type,status:f.status,end:f.end,auto:f.auto,water:parseFloat(f.water),t:f.t,c:f.c.map(function(c){return c===''?'':c+'%';}),mod:now,by:'Milu',reason:reasons.join('、')||o.reason});
+      var o=editing;
+      Object.assign(o,{type:f.type,status:f.status,end:f.end,auto:f.auto,water:parseFloat(f.water),t:f.t,c:f.c.map(function(c){return c===''?'':c+'%';}),mod:now,by:'Milu'});
       target=o;
     }
     close('m-confirm');
-    var msg='已儲存';
-    if(immediate(f)){ var res=spawn(target, NOW); if(res&&res.row) msg='已儲存，並已建立下一期設定'; }
-    render(); toast(msg);
+    if(immediate(f)) spawn(target, NOW);
+    render(); toast('已儲存');
   });
 
   // ── 刪除 ──
