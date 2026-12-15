@@ -144,7 +144,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
       <div class="filters" id="filters">
         <div class="f"><label>線路</label><select class="sel" id="f-line"><option value="">請輸入關鍵字</option></select></div>
         <div class="f"><label>類型</label><select class="sel" id="f-type"><option value="">請輸入關鍵字</option><option>固定值</option><option>百分比</option></select></div>
-        <div class="f"><label>狀態</label><select class="sel" id="f-status"><option value="">請輸入關鍵字</option><option>啟動</option><option>關閉</option></select></div>
+        <div class="f"><label>狀態</label><select class="sel" id="f-status"><option value="">請輸入關鍵字</option><option>啟動</option></select></div>
         <button class="btn" id="btn-search">搜尋</button>
       </div>
       <div class="actions" id="actions">
@@ -310,7 +310,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     $('pg-count').textContent = (list.length?('1–'+list.length):'0')+' of '+list.length;
   }
   $('btn-search').addEventListener('click',function(){ filt={line:$('f-line').value,type:$('f-type').value,status:$('f-status').value}; render(); });
-  (function(){ var o=document.createElement('option'); o.textContent='待啟動'; $('f-status').insertBefore(o,$('f-status').options[2]); })();
+  (function(){ var o=document.createElement('option'); o.textContent='待啟動'; $('f-status').appendChild(o); })();
   $('tbody').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     if(b.dataset.edit) openForm('edit', rows.find(function(r){return r.id===b.dataset.edit;}));
