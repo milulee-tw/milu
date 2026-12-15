@@ -307,9 +307,9 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     if(LINES.indexOf(r.line)<0) return {skip:true, r:r, why:'線路已刪除'}; // D26：線路已刪除 → 跳過
     if(rows.some(function(x){ return x!==r && x.line===r.line && !(np.end<=x.start || np.start>=x.end); })) return {skip:true, r:r};
     var n=nextWater(r);
-    // 照抄的閾值有任一個大於新預設水線 → 只放「閾值 1 ＝ 預設水線、砍牌機率 0%」
+    // 照抄的閾值有任一個大於新預設水線 → 只放「閾值 1 ＝ 1、砍牌機率 0%」
     var t=r.t.slice(), c=r.c.slice(), reset=t.some(function(x){ return x!=='' && parseFloat(String(x).replace(/,/g,''))>n.v; });
-    if(reset){ t=[String(n.v),'','']; c=['0%','','']; }
+    if(reset){ t=['1','','']; c=['0%','','']; } // D27：閾值 1 ＝ 1、砍牌機率 0%
     var row=Object.assign({},r,{ id:r.line+'_'+ymd(P(np.start))+'_v1', start:np.start, end:np.end, status:'啟動', spawned:false,
       mod:F(at), by:'system', reason:'新增水池', water:n.v, t:t, c:c });
     n.reset=reset;
@@ -481,7 +481,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
       var res=spawn(r, NOW);
       if(!res){ return; }
       if(res.skip){ lines.push('<tr><td>'+r.line+'</td><td>下一期已有設定，跳過</td><td>—</td></tr>'); return; }
-      lines.push('<tr><td>'+r.line+'</td><td>'+fmt(r.water)+' → <b>'+fmt(res.n.v)+'</b></td><td class="'+(res.n.src==='水池設定值'?'':'reason-fb')+'">'+res.n.why+(res.n.reset?'；閾值大於新預設水線，改為閾值 1 ＝ 預設水線、砍牌機率 0%':'')+'</td></tr>');
+      lines.push('<tr><td>'+r.line+'</td><td>'+fmt(r.water)+' → <b>'+fmt(res.n.v)+'</b></td><td class="'+(res.n.src==='水池設定值'?'':'reason-fb')+'">'+res.n.why+(res.n.reset?'；閾值大於新預設水線，改為閾值 1 ＝ 1、砍牌機率 0%':'')+'</td></tr>');
     });
     render();
     $('s-title').textContent='展示用：結束前 5 天（'+F(NOW)+'）';
