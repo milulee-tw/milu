@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線路排除幣別 規格書（開發版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+.opt-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.6;color:#b45309;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);text-decoration:none;white-space:nowrap;vertical-align:middle}.opt-tag:hover{text-decoration:underline}
+
+  :root{
+    --bg:#F7F7F6; --surface:#FFFFFF; --surface-2:#F4F4F3;
+    --ink:#1A1A1A; --ink-soft:#434343; --ink-faint:#7A7A7A;
+    --line:#E4E4E2; --line-strong:#D6D6D6;
+    --accent:#E92B0D; --accent-ink:#B8220A; --accent-soft:#FDECE8;
+    --warn:#B42318; --warn-soft:#FBEAE8;
+    --good:#1F7A4D; --good-soft:#E3F2EA;
+    --info:#2F5FB3; --info-soft:#E8EEF8;
+    --shadow: rgba(20,20,20,0.06);
+    --rail-w: 240px; --head-h: 92px;
+    --red-badge:#E5484D;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#111112; --surface:#18181A; --surface-2:#1F1F22;
+      --ink:#F2F2F2; --ink-soft:#BDBDBD; --ink-faint:#8A8A8A;
+      --line:rgba(255,255,255,0.09); --line-strong:rgba(255,255,255,0.18);
+      --accent:#FF5A3C; --accent-ink:#FF8A70; --accent-soft:rgba(255,90,60,0.14);
+      --warn:#FF7A6B; --warn-soft:rgba(255,122,107,0.13);
+      --good:#5CC48E; --good-soft:rgba(92,196,142,0.13);
+      --info:#7FA8EE; --info-soft:rgba(127,168,238,0.13);
+      --shadow: rgba(0,0,0,0.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#111112; --surface:#18181A; --surface-2:#1F1F22;
+    --ink:#F2F2F2; --ink-soft:#BDBDBD; --ink-faint:#8A8A8A;
+    --line:rgba(255,255,255,0.09); --line-strong:rgba(255,255,255,0.18);
+    --accent:#FF5A3C; --accent-ink:#FF8A70; --accent-soft:rgba(255,90,60,0.14);
+    --warn:#FF7A6B; --warn-soft:rgba(255,122,107,0.13);
+    --good:#5CC48E; --good-soft:rgba(92,196,142,0.13);
+    --info:#7FA8EE; --info-soft:rgba(127,168,238,0.13);
+    --shadow: rgba(0,0,0,0.4);
+  }
+  /* 舊版內文殘留的 inline 變數 → 對應新色票 */
+  :root{
+    --gold:var(--accent); --gold-light:var(--accent-ink); --gold-dim:var(--ink-faint);
+    --border:var(--line); --border-bright:var(--line-strong);
+    --text-primary:var(--ink); --text-secondary:var(--ink-soft); --text-dim:var(--ink-faint);
+    --dark:var(--bg); --dark-2:var(--surface-2); --dark-3:var(--surface-2); --dark-4:var(--surface-2); --dark-5:var(--line);
+    --red:var(--warn); --green:var(--good); --blue:var(--info); --teal:var(--good); --purple:#7C5CC4; --orange:#C2620A;
+    --red-line-strong:var(--warn); --red-line:var(--warn-soft); --red-fill:var(--warn-soft); --red-fill-faint:var(--warn-soft);
+    --green-line:var(--good-soft); --green-line-strong:var(--good); --green-fill:var(--good-soft); --green-fill-faint:var(--good-soft);
+    --blue-fill:var(--info-soft); --blue-line-strong:var(--info); --purple-fill:var(--info-soft); --purple-line:var(--line-strong);
+    --gold-fill:var(--accent-soft); --gold-fill-faint:var(--accent-soft); --gold-fill-weak:var(--accent-soft);
+    --green-bright:var(--good); --red-bright:var(--warn); --blue-bright:var(--info); --orange-bright:#C2620A; --purple-bright:#7C5CC4; --teal-bright:var(--good);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{ background:var(--bg); }
+  body{ margin:0; color:var(--ink);
+    font-family:'DM Sans','Noto Sans TC', system-ui, sans-serif;
+    font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3,h4{ font-family:'DM Sans','Noto Sans TC',sans-serif; font-weight:700; color:var(--ink); text-wrap:balance; margin:0; }
+  a{ color:var(--accent-ink); text-decoration:none; border-bottom:1px solid var(--line-strong); }
+  a:hover{ color:var(--accent); border-bottom-color:var(--accent); }
+  .mono, code{ font-family:'DM Mono','IBM Plex Mono',monospace; font-size:0.88em; }
+  code{ background:var(--surface-2); border:1px solid var(--line); border-radius:4px; padding:0 4px; color:var(--ink-soft); }
+  img{ max-width:100%; }
+
+  /* ───── header + tabs ───── */
+  .head{ position:sticky; top:0; z-index:30; background:var(--surface); border-bottom:1px solid var(--line); }
+  .topstrip{ display:flex; align-items:center; gap:12px; padding:10px 28px 4px; }
+  .topstrip-name{ font-weight:700; font-size:16px; color:var(--ink); border-bottom:none; }
+  .topstrip-name:hover{ color:var(--accent); }
+  .topstrip-sep{ color:var(--line-strong); }
+  .topstrip-ver{ font-family:'DM Mono',monospace; font-size:12px; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:1px 10px; }
+  .topstrip-date{ margin-left:auto; color:var(--ink-faint); font-size:13px; font-family:'DM Mono',monospace; }
+  .theme-btn{ border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:3px 12px; font-size:12px; cursor:pointer; font-family:inherit; }
+  .tabbar{ display:flex; gap:2px; overflow-x:auto; padding:0 20px; scrollbar-width:none; }
+  .tabbar::-webkit-scrollbar{ display:none; }
+  .tab{ flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; padding:10px 14px 9px; border-bottom:2px solid transparent; color:var(--ink-soft); font-size:14px; white-space:nowrap; }
+  .tab:hover{ color:var(--ink); border-bottom-color:var(--line-strong); }
+  .tab.on{ color:var(--ink); font-weight:700; border-bottom-color:var(--accent); }
+  .tab-home{ color:var(--ink-faint); }
+  body.at-home .tabbar{ display:none; }
+  body.at-home{ --head-h:49px; }
+
+  .page{ display:flex; max-width:1320px; margin:0 auto; }
+  .page[hidden]{ display:none; }
+  .rail{ width:var(--rail-w); flex:0 0 auto; position:sticky; top:var(--head-h); align-self:flex-start; max-height:calc(100vh - var(--head-h)); overflow-y:auto; padding:28px 10px 40px 24px; }
+  .rail a{ display:flex; gap:10px; align-items:baseline; padding:6px 10px; border-radius:8px; border-bottom:none; color:var(--ink-soft); font-size:13.5px; }
+  .rail a:hover{ background:var(--surface-2); color:var(--ink); }
+  .rail a .n{ font-family:'DM Mono',monospace; font-size:11px; color:var(--ink-faint); flex:0 0 26px; }
+  .rail a.lv2{ padding-left:22px; font-size:12.5px; }
+  .main{ flex:1 1 auto; min-width:0; padding:36px 40px 100px; max-width:1040px; }
+  .section{ margin:0 0 72px; scroll-margin-top:calc(var(--head-h) + 16px); }
+  .section-head{ display:flex; align-items:baseline; gap:12px; margin-bottom:6px; padding-top:4px; }
+  .section-num{ font-family:'DM Mono',monospace; color:var(--accent); font-size:14px; font-weight:600; }
+  .section h2{ font-size:24px; }
+  .section-dek{ color:var(--ink-soft); font-size:15px; margin:6px 0 22px; max-width:760px; border-left:3px solid var(--accent); padding-left:12px; }
+  [id]{ scroll-margin-top:calc(var(--head-h) + 16px); }
+  p{ margin:0 0 14px; max-width:780px; }
+  .mini-h{ font-size:16px; color:var(--ink); margin:30px 0 10px; }
+
+  /* ───── landing ───── */
+  .page.landing{ display:block; }
+  .page.landing[hidden]{ display:none; }
+  .lmain{ padding:48px 40px 100px; }
+  .cover{ margin-bottom:40px; max-width:860px; }
+  .cover-tag{ font-family:'DM Mono',monospace; font-size:12px; color:var(--accent-ink); letter-spacing:.06em; text-transform:uppercase; margin-bottom:10px; }
+  .cover h1{ font-size:36px; line-height:1.2; margin-bottom:14px; }
+  .cover-purpose{ font-size:16.5px; color:var(--ink-soft); max-width:760px; margin-bottom:18px; }
+  .meta{ display:flex; flex-wrap:wrap; gap:6px 22px; font-size:13px; color:var(--ink); margin:0 0 12px; }
+  .meta span{ color:var(--ink-faint); margin-right:6px; }
+  .lcards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; align-items:start; }
+  .lcard{ background:var(--surface); border:1px solid var(--line-strong); border-radius:12px; padding:18px 20px 18px; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; }
+  .lcard:hover{ transform:translateY(-2px); box-shadow:0 10px 24px var(--shadow); }
+  .lcard-h{ display:flex; align-items:center; gap:10px; font-size:19px; font-weight:700; color:var(--ink); border-bottom:none; margin-bottom:6px; }
+  .lcard-h .ln{ font-family:'DM Mono',monospace; font-size:16px; color:var(--accent); }
+  .ldesc{ font-size:13px; color:var(--ink-soft); margin:0 0 8px; line-height:1.6; }
+  .lcard ul{ margin:0; padding-left:18px; }
+  .lcard li{ font-size:13.5px; line-height:1.85; color:var(--ink-faint); }
+  .lcard li a{ color:var(--ink-soft); border-bottom:none; }
+  .lcard li a:hover{ color:var(--accent); }
+  .lcard.appendix{ border-style:dashed; }
+
+  /* ───── overview blocks ───── */
+  .objective{ border:1px solid var(--line-strong); border-radius:12px; background:var(--surface); padding:14px 18px; margin:0 0 18px; max-width:820px; }
+  .obj-lbl{ font-family:'DM Mono',monospace; font-size:11px; letter-spacing:.06em; color:var(--accent-ink); margin-bottom:4px; }
+  .obj-text{ font-size:16.5px; color:var(--ink); }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:0 0 22px; max-width:820px; }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:13.5px; color:var(--ink-soft); }
+  .card b{ display:block; color:var(--ink); font-size:14.5px; margin:2px 0 4px; }
+  .card-ic{ font-size:20px; }
+  .sub-head{ font-size:15px; font-weight:700; color:var(--ink); margin:30px 0 10px; display:flex; align-items:center; gap:8px; }
+  .sub-num{ font-family:'DM Mono',monospace; font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:2px 8px; }
+  ol.stories{ list-style:none; padding:0; margin:4px 0 8px; max-width:820px; }
+  ol.stories li{ display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
+  ol.stories .sn{ flex:0 0 24px; height:24px; display:inline-grid; place-items:center; border-radius:50%; background:var(--accent-soft); color:var(--accent-ink); font-family:'DM Mono',monospace; font-size:11px; font-weight:700; margin-top:1px; }
+  .scope{ display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:900px; }
+  .scope > div{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 18px; }
+  .scope h4{ font-size:14.5px; margin-bottom:6px; }
+  .scope ul{ margin:0; padding-left:18px; font-size:14px; color:var(--ink-soft); }
+  .scope li{ margin:4px 0; }
+  @media (max-width:760px){ .scope{ grid-template-columns:1fr; } }
+
+  /* ───── tables ───── */
+  table{ border-collapse:collapse; }
+  .spec-table, .revlog table, .tbl{ width:100%; border-collapse:collapse; font-size:13.5px; margin:10px 0 18px; background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .spec-table th, .revlog th, .tbl th{ text-align:left; font-size:12px; font-weight:600; color:var(--ink-faint); background:var(--surface-2); padding:9px 12px; border-bottom:1px solid var(--line-strong); vertical-align:bottom; }
+  .spec-table td, .revlog td, .tbl td{ padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; color:var(--ink-soft); }
+  .spec-table tr:last-child td, .tbl tr:last-child td{ border-bottom:none; }
+  .spec-table td strong, .tbl td strong{ color:var(--ink); }
+  .dim{ color:var(--ink-soft); }
+  .table-scroll, .tscroll{ overflow-x:auto; margin:10px 0 18px; }
+  .table-scroll .spec-table, .tscroll .spec-table{ margin:0; }
+  .region-td{ display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 4px; border-radius:11px; background:var(--red-badge); color:#fff; font-size:11.5px; font-weight:700; font-family:'DM Mono',monospace; }
+  td.region-td{ display:table-cell; background:none; color:var(--red-badge); text-align:center; }
+  .check{ color:var(--good); font-weight:700; } .cross{ color:var(--warn); font-weight:700; }
+  .ccy-pills{ display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 10px; }
+  .ccy-pill{ font-family:'DM Mono',monospace; font-size:11px; border:1px solid var(--line-strong); border-radius:999px; padding:0 8px; color:var(--ink-soft); background:var(--surface); }
+
+  /* ───── text blocks ───── */
+  .sub-title{ font-size:16px; font-weight:700; color:var(--ink); margin:28px 0 10px; }
+  .body-text{ font-size:14.5px; color:var(--ink-soft); margin:0 0 12px; max-width:860px; }
+  .callout{ border-left:3px solid var(--line-strong); background:var(--surface-2); border-radius:0 10px 10px 0; padding:10px 14px; margin:10px 0 16px; font-size:14px; color:var(--ink-soft); line-height:1.7; max-width:900px; }
+  .callout strong{ color:var(--ink); }
+  .callout.info{ border-left-color:var(--info); background:var(--info-soft); }
+  .callout.warn{ border-left-color:#C2620A; background:#FCF1E4; }
+  .callout.danger{ border-left-color:var(--warn); background:var(--warn-soft); }
+  .callout.success{ border-left-color:var(--good); background:var(--good-soft); }
+  :root[data-theme="dark"] .callout.warn{ background:rgba(194,98,10,0.14); }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .callout.warn{ background:rgba(194,98,10,0.14); } }
+  .hypo-block{ border:1px solid var(--line-strong); border-radius:12px; padding:12px 16px; margin:10px 0 16px; background:var(--surface); }
+  .hypo-label{ font-family:'DM Mono',monospace; font-size:11px; color:var(--accent-ink); letter-spacing:.05em; margin-bottom:4px; }
+  .hypo-text{ font-size:15px; color:var(--ink); }
+  .info-grid-2, .info-grid-3{ display:grid; gap:12px; margin:10px 0 18px; }
+  .info-grid-2{ grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
+  .info-grid-3{ grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+  .info-card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .info-card-icon{ font-size:20px; }
+  .info-card-title{ font-weight:700; color:var(--ink); font-size:14px; margin:2px 0 4px; }
+  .info-card-desc{ font-size:13.5px; color:var(--ink-soft); }
+  .note-src{ font-size:12px; color:var(--ink-faint); margin:-6px 0 14px; }
+
+  /* ───── flows ───── */
+  .flow-wrap{ margin:10px 0 18px; }
+  .flow-v{ display:flex; flex-direction:column; align-items:flex-start; gap:0; }
+  .flow-step{ background:var(--surface); border:1px solid var(--line-strong); border-radius:12px; padding:10px 14px; width:100%; max-width:620px; min-width:0 !important; }
+  .flow-step.highlight{ border-color:var(--accent); }
+  .flow-step.success{ border-color:var(--good); }
+  .flow-step.warn{ border-color:var(--warn); }
+  .flow-step-num{ font-family:'DM Mono',monospace; font-size:11px; color:var(--ink-faint); }
+  .flow-step-title{ font-weight:700; color:var(--ink); font-size:14.5px; }
+  .flow-step-desc{ font-size:13.5px; color:var(--ink-soft); }
+  .flow-arrow-down{ color:var(--ink-faint); padding:2px 0 2px 24px; font-size:15px; }
+  .flow-mini{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 6px; }
+  .flow-mini-step{ display:inline-flex; gap:6px; align-items:baseline; border:1px solid var(--line-strong); border-radius:999px; padding:3px 12px; background:var(--surface); font-size:13px; }
+  .flow-mini-step span{ font-family:'DM Mono',monospace; font-size:11px; color:var(--accent-ink); }
+  .flow-mini-arrow{ color:var(--ink-faint); }
+  .flow-mini-note{ font-size:12.5px; color:var(--ink-faint); margin-bottom:12px; }
+  .inline-walkthrough{ margin:0 0 10px; }
+
+  /* ───── screenshot + region detail ───── */
+  .shot-map{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,3fr); gap:18px; align-items:start; margin:10px 0 18px; }
+  .shot-map.narrow{ grid-template-columns:minmax(0,6fr) minmax(0,4fr); }
+  .shot-map > .sub-title{ grid-column:1 / -1; margin:0; font-size:12px; color:var(--ink-faint); font-weight:600; letter-spacing:.04em; }
+  @media (max-width:860px){ .shot-map, .shot-map.narrow{ grid-template-columns:1fr; } }
+  .shot-frame{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px; margin:6px 0 14px; }
+  .shot-frame img{ display:block; width:100%; height:auto; border-radius:8px; cursor:zoom-in; }
+  .shot-ph{ display:none; padding:40px 12px; text-align:center; color:var(--ink-faint); font-size:13px; border:1px dashed var(--line-strong); border-radius:8px; }
+  .shot-cap{ font-size:12.5px; color:var(--ink-faint); margin-top:8px; line-height:1.55; }
+  .region-index-note{ font-size:12px; color:var(--ink-faint); }
+  .region-detail{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:0 0 12px; }
+  .region-detail h4{ font-size:15px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px; }
+  .rd-func{ font-weight:400; font-size:13.5px; color:var(--ink-soft); }
+  .rd-cols{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:760px){ .rd-cols{ grid-template-columns:1fr; } }
+  .rd-label{ font-size:12px; font-weight:700; color:var(--ink-faint); margin-bottom:4px; letter-spacing:.03em; }
+  .rd-list{ margin:0; padding-left:18px; font-size:13.5px; color:var(--ink-soft); }
+  .rd-list li{ margin:3px 0; }
+
+  /* currency tabs (後台數值表) */
+  .tab-bar{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 4px; }
+  .tab-btn{ border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:4px 14px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .tab-btn.active{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  .tab-content{ display:none; } .tab-content.active{ display:block; }
+
+  /* events */
+  .ev{ display:grid; grid-template-columns:200px 1fr; gap:12px; padding:10px 14px; border-bottom:1px solid var(--line); font-size:14px; }
+  .ev:last-child{ border-bottom:none; }
+  .ev-name{ font-family:'DM Mono',monospace; font-size:12.5px; color:var(--accent-ink); }
+  .ev-box{ background:var(--surface); border:1px solid var(--line); border-radius:12px; margin:10px 0 18px; }
+  @media (max-width:700px){ .ev{ grid-template-columns:1fr; gap:2px; } }
+
+  /* changelog */
+  .revlog{ margin:10px 0; }
+  .revlog-title{ display:none; }
+  .revlog-note{ font-size:12.5px; color:var(--ink-faint); }
+  .revlog td:nth-child(1), .revlog td:nth-child(2){ white-space:nowrap; }
+  tr.hl-row td{ background:var(--accent-soft); }
+
+  /* lightbox */
+  .lb-overlay{ position:fixed; inset:0; z-index:999; background:rgba(0,0,0,.82); display:none; align-items:center; justify-content:center; }
+  .lb-overlay.on{ display:flex; }
+  .lb-img{ max-width:min(1680px,94vw); max-height:92vh; border-radius:8px; }
+  .lb-close{ position:absolute; top:16px; right:18px; background:#fff; color:#111; border:none; border-radius:999px; width:36px; height:36px; font-size:16px; cursor:pointer; }
+  .lb-hint{ position:absolute; bottom:14px; left:0; right:0; text-align:center; color:#ddd; font-size:12px; }
+
+  @media (max-width:900px){
+    :root{ --head-h:96px; }
+    .rail{ display:none; }
+    .main{ padding:26px 16px 80px; }
+    .lmain{ padding:28px 16px 80px; }
+    .topstrip{ padding:10px 16px 4px; }
+    .tabbar{ padding:0 8px; }
+    .topstrip-sep, .topstrip-date{ display:none; }
+    .cover h1{ font-size:28px; }
+  }
+  @media print{ .head{ position:static; } .page[hidden]{ display:flex; } .rail{ display:none; } .lb-overlay{ display:none !important; } }
+
+</style>
+<style>
+/* tags */
+.tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;margin:1px 0;white-space:nowrap;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink-soft);}
+.tag-pm{background:var(--info-soft);color:var(--info);border-color:transparent;}
+.tag-prob{background:#F1ECFA;color:#7C5CC4;border-color:transparent;}
+.tag-opt{background:var(--good-soft);color:var(--good);border-color:transparent;}
+.tag-eng{background:var(--surface-2);color:var(--ink);}
+.tag-qa{background:#FCF1E4;color:#C2620A;border-color:transparent;}
+.tag-req{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent);}
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0 18px;max-width:900px;}
+.kpi{background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:14px 16px;}
+.kpi-num{font-family:'DM Mono',monospace;font-size:30px;font-weight:600;color:var(--accent);line-height:1.1;margin-bottom:6px;}
+.kpi-lbl{font-size:13.5px;color:var(--ink);}
+/* wireframe mock */
+.mock{overflow-x:auto;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:16px 18px 16px 34px;font-size:13px;color:var(--ink-soft);}
+.mk-title{font-weight:700;color:var(--ink);font-size:15px;margin-bottom:10px;}
+.mk-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0;}
+.rel{position:relative;}
+.rb{position:absolute;left:-28px;top:0;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red-badge);color:#fff;font-size:11px;font-weight:700;font-family:'DM Mono',monospace;}
+.mk-sel,.mk-inp{display:inline-block;border:1px solid var(--line-strong);border-radius:8px;padding:3px 10px;background:var(--surface);color:var(--ink);min-width:120px;}
+.mk-inp{min-width:70px;text-align:right;font-family:'DM Mono',monospace;}
+.mk-btn{display:inline-block;border-radius:999px;padding:3px 14px;background:var(--ink);color:var(--surface);font-size:12.5px;}
+.mk-btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);}
+.mk-pill{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;background:var(--surface-2);border:1px solid var(--line-strong);}
+.mk-pill.on{background:var(--good-soft);color:var(--good);border-color:transparent;}
+.mk-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0;}
+.mk-tbl th{text-align:left;color:var(--ink-faint);font-weight:600;background:var(--surface-2);padding:6px 8px;border-bottom:1px solid var(--line-strong);}
+.mk-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
+.mk-tbl td.chg{color:var(--accent);font-weight:600;}
+.mk-group{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0;background:var(--surface-2);}
+.mk-gt{font-weight:700;color:var(--ink);font-size:13.5px;}
+.mk-sub{border-left:2px solid var(--accent);padding-left:12px;margin:6px 0 4px;}
+.mk-hint{font-size:12px;color:var(--ink-faint);margin:4px 0;}
+.mk-sw{display:inline-block;width:34px;height:18px;border-radius:999px;background:var(--line-strong);position:relative;}
+.mk-sw.on{background:var(--good);}
+.mk-sw.on::after{content:'';position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;}
+.mk-cb{display:inline-block;width:14px;height:14px;border:1.5px solid var(--ink-faint);border-radius:3px;}
+.mk-cb.on{background:var(--accent);border-color:var(--accent);}
+</style>
+<style>
+.mock2{background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:18px 20px;font-size:13px;color:var(--ink-soft);margin:10px 0 18px;max-width:680px;overflow-x:auto}
+.mock2 .mk-tbl td{vertical-align:middle}.newcol{background:var(--accent-soft)!important}
+.bd{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red-badge);color:#fff;font:700 11px 'DM Mono',monospace;margin-right:6px;vertical-align:middle}
+.cs{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line-strong);border-radius:8px;padding:3px 8px;background:var(--surface);color:var(--ink);min-width:150px;vertical-align:middle}
+.cs em{font:500 11.5px 'DM Mono',monospace;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:999px;padding:0 7px}.cs b{font-size:12px;color:var(--ink-faint)}.cs i{margin-left:auto;font-style:normal;color:var(--ink-faint)}.cs.none{color:var(--ink-faint)}.cs.open{border-color:var(--accent)}
+.dd{margin-left:78px;max-width:300px;border:1px solid var(--line-strong);border-radius:10px;padding:6px 12px;box-shadow:0 8px 20px var(--shadow)}.di{display:flex;gap:8px;align-items:center;padding:5px 0}.di.on{color:var(--ink);font-weight:600}
+</style>
+</head>
+
+<body>
+<header class="head">
+  <div class="topstrip"><a class="topstrip-name" href="#home">線路排除幣別 規格書</a><span class="topstrip-ver">V1.0</span><span class="topstrip-sep">·</span><span style="color:var(--ink-faint);font-size:13px;">Milu</span><span class="topstrip-date">2026-12-15</span><button class="theme-btn" id="theme-btn" type="button">亮／暗</button></div>
+  <nav class="tabbar" role="tablist"><a class="tab tab-home" href="#home" data-tab="home">⌂ 首頁</a><a class="tab" href="#overview" data-tab="overview">總覽</a><a class="tab" href="#rules" data-tab="rules">名詞與規則</a><a class="tab" href="#admin" data-tab="admin">後台設定畫面</a><a class="tab" href="#dev" data-tab="dev">開發補充</a><a class="tab" href="#log" data-tab="log">修改紀錄</a><a class="tab" href="#copy" data-tab="copy">多國語系</a></nav>
+</header>
+
+<div class="page landing" id="home" data-tab="home"><main class="lmain">
+<div class="cover">
+  <div class="cover-tag">CMB · PLATFORM SPEC · 2026</div>
+  <h1>遊戲管理：線路排除幣別</h1>
+  <p class="cover-purpose">營運在後台的遊戲線路清單裡，替每一條線路選擇要排除的幣別。使用被排除幣別的玩家，無法從這條線路登入這款遊戲；其他幣別的玩家照常遊玩，不用再為了擋一種幣別把整款遊戲關掉。</p>
+  <div class="meta"><div><span>版本</span>V1.0</div><div><span>日期</span>2026-12-15</div><div><span>作者</span>Milu</div><div><span>平台</span>Force / Combo Gaming</div><div><span>需求單</span><a href="https://app.clickup.com/t/z90hj3djbc">[優化]後台-遊戲管理(線路可設定排除幣別)</a></div><div><span>狀態</span>草稿</div></div>
+</div>
+<div class="lcards">
+  <div class="lcard" data-go="overview"><a class="lcard-h" href="#overview"><span class="ln">01</span>總覽</a><p class="ldesc">為什麼要做、Story、本版做與不做。</p><ul><li><a href="#purpose">目的與 Story</a></li><li><a href="#scope">本版做／不做</a></li></ul></div>
+  <div class="lcard" data-go="rules"><a class="lcard-h" href="#rules"><span class="ln">02</span>名詞與規則</a><p class="ldesc">設定單位、運作流程、登入時怎麼判斷。</p><ul><li><a href="#glossary">名詞定義</a></li><li><a href="#sysflow">運作流程</a></li><li><a href="#login-rule">登入判斷規則</a></li><li><a href="#common-rule">共用規則</a></li></ul></div>
+  <div class="lcard" data-go="admin"><a class="lcard-h" href="#admin"><span class="ln">03</span>後台設定畫面</a><p class="ldesc">線路清單彈窗新增「排除幣別」欄。</p><ul><li><a href="#pg-line">線路清單彈窗</a></li><li><a href="#pg-pick">選擇排除幣別</a></li><li><a href="#pg-entry">三個入口的儲存方式</a></li><li><a href="#admin-edge">異常狀態</a></li></ul></div>
+  <div class="lcard" data-go="dev"><a class="lcard-h" href="#dev"><span class="ln">04</span>開發補充</a><p class="ldesc">給工程與 QA：前置條件、技術邊界、驗收情境、待確認。</p><ul><li><a href="#A1">開發前置條件</a></li><li><a href="#A3">驗收情境</a></li><li><a href="#A4">定案與待確認</a></li></ul></div>
+  <div class="lcard" data-go="log"><a class="lcard-h" href="#log"><span class="ln">05</span>修改紀錄</a><p class="ldesc">各版本修改摘要。</p><ul><li><a href="#revlog">修改紀錄</a></li></ul></div>
+  <div class="lcard" data-go="copy"><a class="lcard-h" href="#copy"><span class="ln">06</span>多國語系</a><p class="ldesc">繁中與英文文案，可下載 CSV。</p><ul><li><a href="#copy-ui">多國語系文案</a></li></ul></div>
+</div>
+</main></div>
+
+<div class="page" id="overview" data-tab="overview"><nav class="rail"><a href="#purpose"><span class="n">01</span>目的與 Story</a><a href="#scope"><span class="n">02</span>本版做／不做</a></nav><main class="main">
+<section class="section" id="purpose"><div class="section-head"><span class="section-num">01</span><h2>目的與 Story</h2></div>
+<p class="section-dek">一款遊戲在某條線路只想擋掉特定幣別時，營運自己在後台就能設定。</p>
+<div class="objective"><div class="obj-lbl">目標</div><div class="obj-text">讓營運在後台決定「哪款遊戲、在哪條線路、不開放哪些幣別」，被排除幣別的玩家無法登入。</div></div>
+<div class="cards">
+<div class="card"><div class="card-ic">🎯</div><b>只擋該擋的幣別</b>多幣別共用的線路含 THB 時，過去要把整款遊戲關掉，連 PHP 等其他幣別的玩家也玩不到。</div>
+<div class="card"><div class="card-ic">🧩</div><b>每條線路各自設定</b>同一款遊戲，A 線路可以開放 THB，B 線路可以排除 THB。</div>
+<div class="card"><div class="card-ic">🖥</div><b>不用請後端改設定</b>登入檢查已由後端開發中，本功能把它的設定值做成後台畫面。</div>
+</div>
+<div class="sub-head"><span class="sub-num">01.1</span>Story</div>
+<ol class="stories">
+<li><span class="sn">1</span><span>作為營運人員，我可以在遊戲的線路清單裡，看到每條線路目前排除了哪些幣別。</span></li>
+<li><span class="sn">2</span><span>作為營運人員，我可以替某一條線路選擇一個或多個要排除的幣別，不影響這款遊戲的其他線路。</span></li>
+<li><span class="sn">3</span><span>作為營運人員，我可以取消排除，讓該幣別的玩家重新可以登入。</span></li>
+<li><span class="sn">4</span><span>作為系統，我在玩家登入遊戲時檢查幣別，被排除就不讓玩家登入。</span></li>
+<li><span class="sn">5</span><span>作為玩家，我已經在遊戲裡時，不會因為營運改了設定而被踢出。</span></li>
+</ol>
+</section>
+<section class="section" id="scope"><div class="section-head"><span class="section-num">02</span><h2>本版做／不做</h2></div>
+<p class="section-dek">只在現有的線路清單上加一個欄位，不改線路開關原本的行為。</p>
+<div class="scope"><div><h4>✔ 本版要做</h4><ul><li>線路清單彈窗新增「排除幣別」欄，可複選</li><li>從列表、新增遊戲資料、更新遊戲資料三個入口都能設定</li><li>登入時依設定擋下被排除的幣別</li><li>後台畫面正確顯示後端已經設定好的排除幣別</li></ul></div>
+<div><h4>✘ 本版不做</h4><ul><li>一次把排除幣別套用到多條線路</li><li>把已經在遊戲中的玩家踢出</li><li>整條線路一次排除某幣別（要逐款遊戲設定）</li></ul></div></div>
+</section>
+</main></div>
+
+<div class="page" id="rules" data-tab="rules"><nav class="rail"><a href="#glossary"><span class="n">01</span>名詞定義</a><a href="#sysflow"><span class="n">02</span>運作流程</a><a href="#login-rule"><span class="n">03</span>登入判斷規則</a><a href="#common-rule"><span class="n">04</span>共用規則</a></nav><main class="main">
+<section class="section" id="glossary"><div class="section-head"><span class="section-num">01</span><h2>名詞定義</h2></div>
+<p class="section-dek">全文用語以本表為準。</p>
+<table class="spec-table"><thead><tr><th style="width:170px">名詞</th><th>意思</th></tr></thead><tbody>
+<tr><td><strong>線路</strong></td><td>玩家進入遊戲的營運通路，例如 AWS081、AWS101。</td></tr>
+<tr><td><strong>排除幣別</strong></td><td>某款遊戲在某條線路不開放的幣別，可以有多個。沒有列在裡面的幣別都可以登入。</td></tr>
+<tr><td><strong>登入</strong></td><td>玩家從平台點開遊戲時，平台向我方要求進入遊戲的那一次動作（login_game）。</td></tr>
+<tr><td><strong>線路清單彈窗</strong></td><td>後台「遊戲管理」中，點某款遊戲的線路清單 ⓘ 打開的彈窗，見<a href="https://shaunlim-cell.github.io/shauns-spot/Backend_Admin/Linesetting4games/">遊戲管理－線路清單 規格書 V1.0</a>。</td></tr>
+</tbody></table>
+</section>
+<section class="section" id="sysflow"><div class="section-head"><span class="section-num">02</span><h2>運作流程</h2></div>
+<p class="section-dek">上半段是營運設定，下半段是玩家登入時的檢查。</p>
+<div class="flow-wrap"><div class="flow-v">
+<div class="flow-step"><div class="flow-step-num">STEP 1 · 營運</div><div class="flow-step-title">在遊戲管理選一款遊戲，打開線路清單</div><div class="flow-step-desc">例：B 遊戲。</div></div><div class="flow-arrow-down">↓</div>
+<div class="flow-step highlight"><div class="flow-step-num">STEP 2 · 營運</div><div class="flow-step-title">在某條線路的「排除幣別」勾選幣別</div><div class="flow-step-desc">例：B 線路勾 THB，A 線路不動。</div></div><div class="flow-arrow-down">↓</div>
+<div class="flow-step success"><div class="flow-step-num">STEP 3 · 系統</div><div class="flow-step-title">按儲存後寫入</div><div class="flow-step-desc">只更新這款遊戲的設定。</div></div><div class="flow-arrow-down">↓ 玩家下一次登入</div>
+<div class="flow-step"><div class="flow-step-num">STEP 4 · 系統</div><div class="flow-step-title">檢查這款遊戲在這條線路有沒有開啟</div><div class="flow-step-desc">關閉 → 照現有規則擋下。</div></div><div class="flow-arrow-down">↓ 有開啟</div>
+<div class="flow-step warn"><div class="flow-step-num">STEP 5 · 系統</div><div class="flow-step-title">檢查玩家的幣別是否被排除</div><div class="flow-step-desc">有列在排除幣別 → 無法登入。</div></div><div class="flow-arrow-down">↓ 沒有被排除</div>
+<div class="flow-step success"><div class="flow-step-num">STEP 6 · 系統</div><div class="flow-step-title">正常進入遊戲</div></div>
+</div></div>
+</section>
+<section class="section" id="login-rule"><div class="section-head"><span class="section-num">03</span><h2>登入判斷規則</h2></div>
+<p class="section-dek">看三件事：哪款遊戲、哪條線路、玩家用什麼幣別。</p>
+<div class="hypo-block"><div class="hypo-label">範例設定</div><div class="hypo-text">B 遊戲：A 線路沒有排除幣別；B 線路排除 THB。兩條線路都是開啟。</div></div>
+<table class="spec-table"><thead><tr><th>玩家登入的遊戲</th><th>線路</th><th>玩家幣別</th><th>結果</th></tr></thead><tbody>
+<tr><td>B 遊戲</td><td>A 線路</td><td>THB</td><td><span class="check">✓ 可以登入</span></td></tr>
+<tr><td>B 遊戲</td><td>B 線路</td><td>THB</td><td><span class="cross">✗ 無法登入</span></td></tr>
+<tr><td>B 遊戲</td><td>B 線路</td><td>PHP</td><td><span class="check">✓ 可以登入</span></td></tr>
+<tr><td>C 遊戲（沒有設定排除）</td><td>B 線路</td><td>THB</td><td><span class="check">✓ 可以登入</span></td></tr>
+</tbody></table>
+</section>
+<section class="section" id="common-rule"><div class="section-head"><span class="section-num">04</span><h2>共用規則</h2></div>
+<p class="section-dek">整個功能都適用的規則。</p>
+<table class="spec-table"><thead><tr><th style="width:170px">項目</th><th>規則</th></tr></thead><tbody>
+<tr><td><strong>設定單位</strong></td><td>一款遊戲 × 一條線路 一組排除幣別，彼此不影響。</td></tr>
+<tr><td><strong>預設值</strong></td><td>沒有排除任何幣別。新遊戲、新線路、日後新增的幣別都一樣。</td></tr>
+<tr><td><strong>生效時間</strong></td><td>存檔後，玩家的<b>下一次登入</b>開始套用。已經在遊戲中的玩家不受影響，可以繼續玩到離開。</td></tr>
+<tr><td><strong>幣別比對</strong></td><td>以幣別代號完全相同為準。IDR 與 kIDR 是兩個不同的幣別，要擋兩個就要兩個都勾。</td></tr>
+<tr><td><strong>與線路開關的關係</strong></td><td>兩個設定各自獨立。線路關閉時所有幣別都不能登入，但排除幣別的設定會保留，也可以先設好再開線路。</td></tr>
+<tr><td><strong>權限</strong></td><td>跟現有線路清單相同，能改線路開關的帳號就能改排除幣別。</td></tr>
+</tbody></table>
+</section>
+</main></div>
+
+<div class="page" id="admin" data-tab="admin"><nav class="rail"><a href="#pg-line"><span class="n">01</span>線路清單彈窗</a><a href="#pg-pick"><span class="n">02</span>選擇排除幣別</a><a href="#pg-entry"><span class="n">03</span>三個入口的儲存方式</a><a href="#admin-edge"><span class="n">04</span>異常狀態</a></nav><main class="main">
+<div class="callout info">畫面是線框示意，用來說明新增的位置與操作；實際樣式沿用現有線路清單彈窗。本頁只寫新增的部分，搜尋、全選、線路開關等原有功能見<a href="https://shaunlim-cell.github.io/shauns-spot/Backend_Admin/Linesetting4games/">遊戲管理－線路清單 規格書 V1.0</a>。線路與幣別為範例資料。</div>
+
+<section class="section" id="pg-line"><div class="section-head"><span class="section-num">01</span><h2>線路清單彈窗</h2></div>
+<p class="section-dek">入口：後台 → 遊戲管理 → 某款遊戲的線路清單 ⓘ。在線路名稱後面新增「排除幣別」欄。</p>
+<div class="mock2"><div class="mk-title">線路清單：GAME-B</div>
+<div class="mk-row"><span>開放中：3　關閉中：1</span></div>
+<div class="mk-row"><span class="mk-sel" style="min-width:200px;color:var(--ink-faint)">線路名稱</span><span class="mk-btn">查詢</span></div>
+<table class="mk-tbl"><thead><tr><th style="width:34px"><span class="mk-cb"></span></th><th style="width:60px">開關</th><th>線路名稱</th><th class="newcol"><span class="bd">A</span>排除幣別</th></tr></thead><tbody>
+<tr><td><span class="mk-cb"></span></td><td><span class="mk-sw on"></span></td><td>LINE-A</td><td class="newcol"><span class="cs none">無<i>▾</i></span></td></tr>
+<tr><td><span class="mk-cb"></span></td><td><span class="mk-sw on"></span></td><td>LINE-B</td><td class="newcol"><span class="bd">B</span><span class="cs"><em>THB</em><i>▾</i></span></td></tr>
+<tr><td><span class="mk-cb"></span></td><td><span class="mk-sw on"></span></td><td>LINE-C</td><td class="newcol"><span class="cs"><em>THB</em><em>IDR</em><em>kIDR</em><b>+2</b><i>▾</i></span></td></tr>
+<tr><td><span class="mk-cb"></span></td><td><span class="mk-sw"></span></td><td>LINE-D</td><td class="newcol"><span class="cs none">無<i>▾</i></span></td></tr>
+</tbody></table>
+<div class="mk-row" style="justify-content:flex-end"><span class="mk-btn ghost">取消</span><span class="bd">C</span><span class="mk-btn">儲存</span></div></div>
+
+<div class="region-detail" id="pg-line-a"><h4><span class="region-td">Ⓐ</span>排除幣別欄<span class="rd-func">看每條線路目前排除哪些幣別。</span></h4><div class="rd-cols"><div><div class="rd-label">限制與規則</div><ul class="rd-list"><li>放在線路名稱後面，每條線路都有，包含關閉中的線路。</li><li>沒有排除時顯示「無」。</li><li>打開彈窗時顯示目前已存的設定，包含後端先前直接設定的值。</li></ul></div><div><div class="rd-label">防呆與錯誤</div><ul class="rd-list"><li>用線路名稱查詢後看不到的線路，排除幣別設定不會被改動。</li></ul></div></div></div>
+<div class="region-detail" id="pg-line-b"><h4><span class="region-td">Ⓑ</span>幣別選單<span class="rd-func">點了展開，見<a href="#pg-pick">選擇排除幣別</a>。</span></h4><div class="rd-cols"><div><div class="rd-label">限制與規則</div><ul class="rd-list"><li>依幣別清單的順序顯示代號，最多 3 個，超過的顯示「+N」，滑過可看到全部。</li><li>一次只改這一條線路。勾選了多條線路時，改其中一條也不會套用到其他條。</li></ul></div><div><div class="rd-label">防呆與錯誤</div><ul class="rd-list"><li>勾選列的批次切換只對線路開關有效，排除幣別不受影響。</li></ul></div></div></div>
+<div class="region-detail" id="pg-line-c"><h4><span class="region-td">Ⓒ</span>取消與儲存<span class="rd-func">跟線路開關一起存。</span></h4><div class="rd-cols"><div><div class="rd-label">限制與規則</div><ul class="rd-list"><li>只要線路開關或排除幣別有變更，儲存就可以按。</li><li>一次儲存，開關與排除幣別同時寫入。</li><li>取消＝這次改的開關與排除幣別都放棄。</li></ul></div><div><div class="rd-label">防呆與錯誤</div><ul class="rd-list"><li>只改線路開關時，原本的排除幣別必須保持不變，不能被清空。</li></ul></div></div></div>
+</section>
+
+<section class="section" id="pg-pick"><div class="section-head"><span class="section-num">02</span><h2>選擇排除幣別</h2></div>
+<p class="section-dek">在該線路那一列直接展開選單，不另外開一層彈窗。</p>
+<div class="mock2"><div class="mk-row"><span style="min-width:70px">LINE-B</span><span class="cs open"><em>THB</em><i>▴</i></span></div>
+<div class="dd"><div class="mk-row"><span class="bd">A</span><span class="mk-sel" style="flex:1;color:var(--ink-faint)">搜尋幣別代號</span></div>
+<div class="di on"><span class="bd">B</span><span class="mk-cb on"></span>THB</div><div class="di"><span class="mk-cb"></span>PHP</div><div class="di"><span class="mk-cb"></span>IDR</div><div class="di"><span class="mk-cb"></span>kIDR</div><div class="di"><span class="mk-cb"></span>BRL</div><div class="di" style="color:var(--ink-faint)">⋮</div>
+<div class="mk-hint"><span class="bd">C</span>勾選的幣別無法登入此遊戲</div></div></div>
+<div class="region-detail" id="pg-pick-a"><h4><span class="region-td">Ⓐ</span>搜尋幣別<span class="rd-func">幣別很多，輸入代號快速找到。</span></h4><div class="rd-cols"><div><div class="rd-label">限制與規則</div><ul class="rd-list"><li>輸入時即時過濾，不分大小寫；清空後顯示全部。</li><li>過濾不影響已經勾選的幣別。</li></ul></div><div><div class="rd-label">防呆與錯誤</div><ul class="rd-list"><li>找不到 → 「找不到符合的幣別」。</li></ul></div></div></div>
+<div class="region-detail" id="pg-pick-b"><h4><span class="region-td">Ⓑ</span>幣別勾選<span class="rd-func">打勾＝排除，沒打勾＝可以登入。</span></h4><div class="rd-cols"><div><div class="rd-label">限制與規則</div><ul class="rd-list"><li>可複選。取消勾選＝恢復開放。</li><li>點選單外面就收合，勾選結果先留在彈窗上，按彈窗的「儲存」才寫入。</li></ul></div><div><div class="rd-label">防呆與錯誤</div><ul class="rd-list"><li>已排除的幣別之後從幣別清單移除 → 仍顯示在已選裡，可以取消勾選。</li></ul></div></div></div>
+<div class="region-detail" id="pg-pick-c"><h4><span class="region-td">Ⓒ</span>固定說明<span class="rd-func">避免把「排除」誤會成「開放」。</span></h4><div class="rd-cols"><div><div class="rd-label">限制與規則</div><ul class="rd-list"><li>固定顯示在選單最下方。</li></ul></div><div><div class="rd-label">防呆與錯誤</div><ul class="rd-list"><li>—</li></ul></div></div></div>
+</section>
+
+<section class="section" id="pg-entry"><div class="section-head"><span class="section-num">03</span><h2>三個入口的儲存方式</h2></div>
+<p class="section-dek">線路清單彈窗有三個入口，排除幣別的寫入時機跟線路開關完全相同。</p>
+<table class="spec-table"><thead><tr><th style="width:210px">從哪裡打開</th><th>按線路清單彈窗的「儲存」後</th></tr></thead><tbody>
+<tr><td><strong>遊戲管理列表</strong></td><td>立即寫入並關閉彈窗。</td></tr>
+<tr><td><strong>新增遊戲資料</strong></td><td>先把設定帶回新增彈窗，等新增彈窗按「儲存」時，跟遊戲一起建立。</td></tr>
+<tr><td><strong>更新遊戲資料</strong></td><td>先把設定帶回更新彈窗，行為同新增遊戲資料。</td></tr>
+</tbody></table>
+</section>
+
+<section class="section" id="admin-edge"><div class="section-head"><span class="section-num">04</span><h2>異常狀態</h2></div>
+<p class="section-dek">排除幣別跟線路開關一起儲存，儲存失敗、多人同時修改等狀況比照線路清單處理，不另外訂規則。</p>
+<table class="spec-table"><thead><tr><th>狀況</th><th>系統怎麼處理</th><th>看到什麼</th></tr></thead><tbody>
+<tr><td>玩家正在遊戲中，營運排除了他的幣別</td><td>不中斷。離開後下一次登入才擋。</td><td>玩家當下沒有感覺。</td></tr>
+<tr><td>一條線路把所有幣別都排除</td><td>可以儲存，結果等於這款遊戲在這條線路沒有人能登入。</td><td>線路開關仍顯示開啟。</td></tr>
+<tr><td>儲存失敗</td><td>線路開關與排除幣別都不寫入，不能只存一半。</td><td>營運：比照線路清單的錯誤提示。</td></tr>
+</tbody></table>
+</section>
+</main></div>
+
+<div class="page" id="dev" data-tab="dev"><nav class="rail"><a href="#A1"><span class="n">A1</span>開發前置條件</a><a href="#A2"><span class="n">A2</span>技術邊界</a><a href="#A3"><span class="n">A3</span>驗收情境</a><a href="#A4"><span class="n">A4</span>定案與待確認</a></nav><main class="main">
+<div class="callout info">這一頁給工程與 QA，是前面各分頁的技術補充。內容衝突時以前面分頁為準。</div>
+<section class="section" id="A1"><div class="section-head"><span class="section-num">A1</span><h2>開發前置條件（基礎建設）</h2></div>
+<p class="section-dek">這幾項沒先完成，後台畫面做好也不會有效果。</p>
+<table class="spec-table"><thead><tr><th>🏗 項目</th><th>要做到什麼</th><th>沒先做會卡什麼</th></tr></thead><tbody>
+<tr><td><strong>登入檢查</strong></td><td>登入時讀取線路設定中該遊戲的 <code>ExcludeCurrencyList</code>，幣別在清單內就擋下。已開單進行中：<a href="https://app.clickup.com/t/z90hj3d9h5">LoginGame 加入線路-遊戲-幣別開關控制</a>。</td><td>後台設定了，玩家還是進得去。</td></tr>
+<tr><td><strong>線路清單彈窗</strong></td><td>現有畫面完成並可正常儲存：<a href="https://app.clickup.com/t/z90hj39qau">[後台]遊戲管理_前端_線路清單</a>。</td><td>新欄位沒有地方放。</td></tr>
+<tr><td><strong>幣別清單</strong></td><td>後台可以取得所有可選的幣別代號（來源見 <a href="#A4">待確認 Q3</a>）。</td><td>選單沒有選項。</td></tr>
+</tbody></table></section>
+<section class="section" id="A2"><div class="section-head"><span class="section-num">A2</span><h2>技術邊界</h2></div>
+<p class="section-dek">工程實作時要遵守的範圍。</p>
+<table class="spec-table"><thead><tr><th style="width:190px">項目</th><th>說明</th></tr></thead><tbody>
+<tr><td><strong>設定存放位置</strong></td><td>後台直接讀寫登入檢查使用的同一份設定：線路 → <code>Games</code> → 遊戲 → <code>ExcludeCurrencyList</code>，例：<code>["THB"]</code>。不另存一份，避免兩邊不一致。</td></tr>
+<tr><td><strong>沒有設定時</strong></td><td>欄位不存在或是空清單，都視為沒有排除。</td></tr>
+<tr><td><strong>現有 API</strong></td><td>讀取、更新、新增遊戲線路設定的 API（見 <a href="https://app.clickup.com/t/z90hj38erf">[優化]後台-遊戲管理(可針對線路開關)</a>）要能帶每條線路的排除幣別。</td></tr>
+<tr><td><strong>不能動到其他設定</strong></td><td>儲存排除幣別時，同一款遊戲的機率、押注段等設定保持不變。</td></tr>
+</tbody></table></section>
+<section class="section" id="A3"><div class="section-head"><span class="section-num">A3</span><h2>驗收情境</h2></div>
+<p class="section-dek">QA 與企劃都能照著重演。</p>
+<table class="spec-table"><thead><tr><th style="width:150px">情境</th><th>前提</th><th>動作</th><th>預期結果</th></tr></thead><tbody>
+<tr><td colspan="4"><strong>登入</strong></td></tr>
+<tr><td>只擋一條線路</td><td>B 遊戲：A 線路沒排除、B 線路排除 THB</td><td>THB 玩家分別從兩條線路登入</td><td>A 線路可登入；B 線路無法登入</td></tr>
+<tr><td>其他幣別不受影響</td><td>同上</td><td>PHP 玩家從 B 線路登入</td><td>可以登入</td></tr>
+<tr><td>其他遊戲不受影響</td><td>同上，C 遊戲沒排除</td><td>THB 玩家從 B 線路登入 C 遊戲</td><td>可以登入</td></tr>
+<tr><td>相近代號</td><td>只排除 IDR</td><td>kIDR 玩家登入</td><td>可以登入</td></tr>
+<tr><td>遊戲中被排除</td><td>THB 玩家正在玩</td><td>營運排除 THB 並儲存；玩家繼續玩，離開後再登入</td><td>當下不中斷；再登入時被擋</td></tr>
+<tr><td>取消排除</td><td>B 線路排除 THB</td><td>取消勾選並儲存</td><td>THB 玩家下一次登入成功</td></tr>
+<tr><td colspan="4"><strong>後台</strong></td></tr>
+<tr><td>顯示既有設定</td><td>後端已直接設定某線路排除 THB</td><td>打開線路清單彈窗</td><td>該線路顯示 THB</td></tr>
+<tr><td>只改開關</td><td>B 線路排除 THB</td><td>只切換 B 線路開關並儲存</td><td>重新打開後仍排除 THB</td></tr>
+<tr><td>不做批次</td><td>勾選 A、B、C 三條線路</td><td>在 B 線路排除 THB 並儲存</td><td>只有 B 線路排除 THB</td></tr>
+<tr><td>取消</td><td>改了排除幣別</td><td>按取消再重新打開</td><td>顯示原本的設定</td></tr>
+<tr><td>新增遊戲</td><td>新增遊戲資料中</td><td>設定某線路排除 THB，按兩層儲存</td><td>遊戲建立後，該線路排除 THB</td></tr>
+<tr><td>語系</td><td>—</td><td>後台切換繁中／英文</td><td>新增的文案都跟著切換</td></tr>
+</tbody></table></section>
+<section class="section" id="A4"><div class="section-head"><span class="section-num">A4</span><h2>定案與待確認</h2></div>
+<p class="section-dek">定案內容已寫進前面各分頁。</p>
+<table class="spec-table"><thead><tr><th style="width:50px">#</th><th>問題</th><th>定案（Milu）</th><th style="width:100px">日期</th></tr></thead><tbody>
+<tr><td>D1</td><td>排除幣別設定放哪裡？</td><td>遊戲 › 線路 › 選擇排除幣別。</td><td>2026-12-15</td></tr>
+<tr><td>D2</td><td>排除範圍多大？</td><td>一款遊戲 × 一條線路。同一款遊戲，A 線路可以不擋 THB、B 線路擋 THB。</td><td>2026-12-15</td></tr>
+<tr><td>D3</td><td>可以一次套用到多條線路嗎？</td><td>不行。</td><td>2026-12-15</td></tr>
+<tr><td>D4</td><td>玩家在遊戲中時幣別被排除？</td><td>只擋下一次登入，不踢出。</td><td>2026-12-15</td></tr>
+</tbody></table>
+<div class="sub-title">待確認</div>
+<table class="spec-table"><thead><tr><th style="width:50px">#</th><th>問題</th><th>建議</th><th style="width:110px">確認對象</th></tr></thead><tbody>
+<tr><td>Q1</td><td>幣別被擋時，回給平台什麼錯誤？玩家會看到什麼？</td><td>回傳能看出「此幣別不開放」的錯誤，方便平台客服查原因。</td><td>Wayne</td></tr>
+<tr><td>Q2</td><td>除了一般登入，其他可以進入遊戲的入口（例如從背包開遊戲）是否也會經過同一個檢查？</td><td>全部入口都要檢查。</td><td>Wayne</td></tr>
+<tr><td>Q3</td><td>幣別選項從哪裡來？</td><td>跟後台其他功能共用同一份幣別清單，不另外維護。</td><td>Wayne、後台後端</td></tr>
+<tr><td>Q4</td><td>存檔後，登入檢查多久會讀到新設定？</td><td>存檔成功後的下一次登入就要生效。</td><td>Wayne</td></tr>
+</tbody></table></section>
+</main></div>
+
+<div class="page" id="log" data-tab="log"><nav class="rail"><a href="#revlog"><span class="n">01</span>修改紀錄</a></nav><main class="main">
+<section class="section" id="revlog"><div class="section-head"><span class="section-num">01</span><h2>修改紀錄</h2></div><p class="section-dek">最新在最上方。</p>
+<table class="spec-table"><thead><tr><th>修改日期</th><th>版號</th><th>修改章節</th><th>修改摘要</th></tr></thead><tbody><tr class="hl-row"><td>2026-12-15</td><td>V1.0</td><td>全部</td><td>首次發行</td></tr></tbody></table></section>
+</main></div>
+
+<div class="page" id="copy" data-tab="copy"><nav class="rail"><a href="#copy-ui"><span class="n">01</span>多國語系文案</a></nav><main class="main">
+<section class="section" id="copy-ui"><div class="section-head"><span class="section-num">01</span><h2>多國語系文案</h2></div>
+<p class="section-dek">只列本功能新增的文案，繁體中文與英文兩種，共 5 條。原有按鈕與欄位沿用現有文案。</p>
+<div class="callout info">軟體開發請按下方按鈕下載 CSV（UTF-8）。文案有修改時以本表為準。</div>
+<p><button class="theme-btn" id="i18n-dl" type="button" style="font-size:14px;padding:6px 16px">⬇ 下載語系 CSV</button></p>
+<table class="spec-table" id="i18n-table"><thead><tr><th style="width:190px">Key</th><th>English(en)</th><th>Chinese (Traditional)(zh-Hant)</th><th style="width:200px">備註</th></tr></thead><tbody>
+<tr class="i18n-row"><td>lce_col_exclude</td><td>Excluded Currencies</td><td>排除幣別</td><td>線路清單彈窗欄位名稱</td></tr>
+<tr class="i18n-row"><td>lce_none</td><td>None</td><td>無</td><td>沒有排除任何幣別</td></tr>
+<tr class="i18n-row"><td>lce_search_ph</td><td>Search currency code</td><td>搜尋幣別代號</td><td>搜尋欄提示字</td></tr>
+<tr class="i18n-row"><td>lce_no_match</td><td>No matching currencies</td><td>找不到符合的幣別</td><td>搜尋沒有結果</td></tr>
+<tr class="i18n-row"><td>lce_hint</td><td>Players using the selected currencies cannot log in to this game</td><td>勾選的幣別無法登入此遊戲</td><td>選單下方固定說明</td></tr>
+</tbody></table></section>
+</main></div>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{ var th=localStorage.getItem('spec-theme'); if(th) root.setAttribute('data-theme',th); }catch(e){}
+  var tb=document.getElementById('theme-btn');
+  if(tb) tb.addEventListener('click',function(){
+    var dark = root.getAttribute('data-theme')==='dark' || (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = dark?'light':'dark'; root.setAttribute('data-theme',next);
+    try{ localStorage.setItem('spec-theme',next); }catch(e){}
+  });
+  var pages=[].slice.call(document.querySelectorAll('.page'));
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function show(tid){
+    pages.forEach(function(p){ p.hidden = p.dataset.tab !== tid; });
+    tabs.forEach(function(t){ t.classList.toggle('on', t.dataset.tab === tid); });
+    document.body.classList.toggle('at-home', tid === 'home');
+    var on=document.querySelector('.tab.on'); if(on&&on.parentNode) on.parentNode.scrollLeft=Math.max(0,on.offsetLeft-40);
+  }
+  function go(id,push){
+    var el = id ? document.getElementById(id) : null;
+    if(!el){ show(document.getElementById('home')?'home':pages[0].dataset.tab); window.scrollTo(0,0); return; }
+    if(el.classList.contains('page')){ show(id); window.scrollTo(0,0); }
+    else{
+      var pg=el.closest('.page'); if(pg) show(pg.dataset.tab);
+      var d=el.closest('details'); if(d) d.open=true;
+      requestAnimationFrame(function(){ el.scrollIntoView({block:'start'}); });
+    }
+    if(push){ try{ history.replaceState(null,'','#'+id); }catch(e){} }
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="#"]');
+    if(!a){ var card=e.target.closest&&e.target.closest('[data-go]'); if(card) go(card.dataset.go,true); return; }
+    e.preventDefault(); go(decodeURIComponent(a.getAttribute('href').slice(1)),true);
+  });
+  window.addEventListener('hashchange',function(){ var h=''; try{ h=decodeURIComponent(location.hash.slice(1)); }catch(e){} go(h,false); });
+  var start=''; try{ start=decodeURIComponent(location.hash.slice(1)); }catch(e){} go(start,false);
+  // 幣別頁籤（後台數值表）
+  window.switchTab=function(btn,id){
+    var bar=btn.closest('.tab-bar'); bar.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active'); var c=bar.parentElement;
+    c.querySelectorAll(':scope > .tab-content').forEach(function(x){x.classList.remove('active');});
+    var t=document.getElementById('tab-'+id); if(t) t.classList.add('active');
+  };
+  // 語系 CSV 下載
+  var dl=document.getElementById('i18n-dl');
+  if(dl) dl.addEventListener('click',function(){
+    var q=function(v){ return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+    var lines=['Key,English(en),Chinese (Traditional)(zh-Hant),備註'];
+    document.querySelectorAll('#i18n-table tbody tr.i18n-row').forEach(function(tr){
+      lines.push([].map.call(tr.children,function(td){ return q(td.textContent); }).join(','));
+    });
+    var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='i18n_線路排除幣別_zh_en.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+  });
+  // 點圖放大
+  var ov=document.createElement('div'); ov.className='lb-overlay';
+  ov.innerHTML='<button class="lb-close" aria-label="關閉">✕</button><img class="lb-img" alt=""><div class="lb-hint">點背景或 ✕ 關閉 · ESC 也可關閉</div>';
+  document.body.appendChild(ov); var img=ov.querySelector('.lb-img');
+  function close(){ ov.classList.remove('on'); }
+  ov.addEventListener('click',function(e){ if(e.target!==img) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  document.querySelectorAll('.shot-frame img').forEach(function(el){ el.addEventListener('click',function(){ img.src=el.src; img.alt=el.alt||''; ov.classList.add('on'); }); });
+})();
+</script>
+</body>
+</html>
