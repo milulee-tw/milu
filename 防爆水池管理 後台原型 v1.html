@@ -304,6 +304,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     if(r.spawned || !r.auto || r.type!=='固定值') return null;
     var np=nextPeriod(r.end);
     r.spawned=true;
+    if(LINES.indexOf(r.line)<0) return {skip:true, r:r, why:'線路已刪除'}; // D26：線路已刪除 → 跳過
     if(rows.some(function(x){ return x!==r && x.line===r.line && !(np.end<=x.start || np.start>=x.end); })) return {skip:true, r:r};
     var n=nextWater(r);
     // 照抄的閾值有任一個大於新預設水線 → 只放「閾值 1 ＝ 預設水線、砍牌機率 0%」
@@ -450,6 +451,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
       rows.push(target);
     } else {
       var o=editing;
+      // D23：打開時待啟動、儲存時已啟動 → 照樣全部寫入；預設水線有改就用新值重置水池（原型不模擬投注累計）
       Object.assign(o,{type:f.type,status:f.status,end:f.end,auto:f.auto,water:parseFloat(f.water),t:f.t,c:f.c.map(function(c){return c===''?'':c+'%';}),mod:now,by:'Milu'});
       target=o;
     }
