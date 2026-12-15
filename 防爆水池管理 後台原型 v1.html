@@ -326,7 +326,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   function syncAuto(){ var fixed=segVal('i-type')==='固定值'; $('r-auto').style.display=fixed?'':'none'; if(!fixed) $('i-auto').checked=false; }
   function waterEditable(){ return mode==='add' || waiting; }
   function readForm(){
-    return { line: mode==='edit'?editing.line:$('i-line').value, type:segVal('i-type'), status: waiting?editing.status:segVal('i-status'),
+    return { line: mode==='edit'?editing.line:$('i-line').value, type:segVal('i-type'), status: mode==='edit'?editing.status:'啟動',
       start: mode==='edit'?editing.start:$('i-start').value.trim(), end:$('i-end').value.trim(), auto:$('i-auto').checked,
       water: waterEditable()?$('i-water').value.replace(/,/g,'').trim():String(editing.water),
       t:[$('i-t1').value.trim(),$('i-t2').value.trim(),$('i-t3').value.trim()],
@@ -345,7 +345,8 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     var isEdit = m==='edit';
     $('i-line').style.display=isEdit?'none':''; $('v-line').style.display=isEdit?'':'none';
     $('r-status').style.display=isEdit?'':'none';
-    $('i-status').style.display=waiting?'none':''; $('v-status').style.display=waiting?'':'none';
+    // 啟動／關閉切換已移除：狀態只依時間決定，編輯時只顯示文字
+    $('i-status').style.display='none'; $('v-status').style.display=isEdit?'':'none';
     $('i-start').style.display=isEdit?'none':''; $('v-start').style.display=isEdit?'':'none';
     $('i-water').style.display=waterEditable()?'':'none'; $('v-water').style.display=waterEditable()?'none':'';
     $('h-water').style.display=waiting?'':'none';
@@ -353,7 +354,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     $('i-type').classList.toggle('locked', isEdit);
     if(isEdit){
       $('v-line').textContent=r.line; $('v-start').textContent=r.start; $('v-water').textContent=fmt(r.water);
-      $('v-status').textContent='待啟動（'+r.start+' 起啟動）';
+      $('v-status').textContent= waiting ? '待啟動（'+r.start+' 起啟動）' : statusOf(r); $('v-status').style.color= waiting ? '' : 'var(--good)';
       $('v-cur').textContent= waiting ? '—（尚未啟動）' : fmt(CUR[r.line]!=null?CUR[r.line]:r.water);
       fill(r);
     } else {
