@@ -112,6 +112,19 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
 .note{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--info-soft);color:var(--info);font-size:13px}
 .toast{position:fixed;top:20px;right:24px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;max-width:440px;display:none;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .toast.on{display:block}
+.spec-link{font-size:12px;font-weight:500;color:var(--info);margin-left:12px;text-decoration:none;white-space:nowrap}
+.spec-link:hover{text-decoration:underline}
+.top a.spec-link{font-size:13px}
+.modal.lg{width:620px}
+.set-wrap{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:52vh;margin-top:12px}
+.set-tbl{width:100%;border-collapse:collapse}
+.set-tbl th{position:sticky;top:0;background:var(--surface-2);font-size:12px;color:var(--ink-soft);text-align:left;padding:9px 14px;border-bottom:1px solid var(--line)}
+.set-tbl td{padding:7px 14px;border-bottom:1px solid var(--line)}
+.set-tbl tr:last-child td{border-bottom:none}
+.set-tbl td:first-child{font-weight:500}
+.set-tbl .inp{height:36px;max-width:220px}
+.set-tbl .inp.bad{border-color:var(--warn);background:var(--warn-soft)}
+.set-count{font-size:12px;color:var(--ink-faint);margin-top:8px}
 </style>
 </head>
 <body>
@@ -131,13 +144,14 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
       <div class="now-tag">展示用目前時間：<b id="now-text"></b></div>
       <button class="demo" id="demo-create" title="展示用：時間跳到本期結束前 5 天，看系統建立下一期">展示用：跳到結束前 5 天</button>
       <button class="demo" id="demo-start" title="展示用：時間跳到下一期啟動">展示用：跳到下一期啟動</button>
+      <button class="demo" id="demo-line" title="展示用：模擬在線路資料管理新增一條線路">展示用：新增一條線路</button>
       <button class="demo" id="demo-reset">展示用：重設資料</button>
       <div class="ver">1.5.4</div>
     </div>
   </aside>
 
   <div class="main">
-    <div class="top"><span>繁體中文</span><span>☾</span></div>
+    <div class="top"><a class="spec-link" href="anti_burst_pool_auto_renew_spec_v1.0.html#admin" target="_blank" title="開啟規格書（另開分頁）">📄 對照規格書</a><span>繁體中文</span><span>☾</span></div>
     <div class="tabs"><span>防爆水池管理</span></div>
     <div class="content">
       <h1>防爆水池管理</h1>
@@ -148,6 +162,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
         <button class="btn" id="btn-search">搜尋</button>
       </div>
       <div class="actions" id="actions">
+        <button class="btn" id="btn-settings">水池設定值</button>
         <button class="btn primary" id="btn-add">新增水池</button>
       </div>
       <div class="card" id="list-card">
@@ -170,7 +185,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
 
 <!-- 新增／編輯視窗 -->
 <div class="mask" id="m-form"><div class="modal" id="form-modal">
-  <div class="m-head"><span id="form-title">新增防爆水池設定</span><button data-close="m-form">✕</button></div>
+  <div class="m-head"><span><span id="form-title">新增防爆水池設定</span><a class="spec-link" id="form-spec" href="anti_burst_pool_auto_renew_spec_v1.0.html#pg-add" target="_blank">規格書 ↗</a></span><button data-close="m-form">✕</button></div>
   <div class="m-body">
     <div class="row" id="r-line"><div class="lbl">線路 <span class="req">*</span></div><div><select class="inp" id="i-line"></select><div class="val" id="v-line" style="display:none"></div><div class="err" id="e-line">請選擇線路</div></div></div>
     <div class="row"><div class="lbl">類型 <span class="req">*</span></div><div><div class="seg" id="i-type"><button data-v="固定值" class="on">固定</button><button data-v="百分比">百分比</button></div></div></div>
@@ -179,7 +194,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     <div class="row"><div class="lbl">結束時間 <span class="req">*</span></div><div><input class="inp" id="i-end" placeholder="YYYY/MM/DD HH:MM:SS"><div class="err" id="e-time">結束時間必須晚於啟動時間與現在時間</div></div></div>
     <div class="row" id="r-auto"><div class="lbl">自動新增</div><div class="auto-box">
       <label><input type="checkbox" id="i-auto">本期結束前 5 天，自動建立下一期設定</label>
-      <div class="hint">下一期預設水線＝上月 GGR × 20%（四捨五入到整數，低於 300 用 300）；抓不到 GGR 時沿用本期預設水線。其他設定沿用建立當下的本期設定。</div>
+      <div class="hint">下一期預設水線＝「水池設定值」裡這條線路的值。其他設定沿用建立當下的本期設定。</div>
     </div></div>
     <div class="row" id="r-water"><div class="lbl">預設水線 <span class="req">*</span></div><div><input class="inp" id="i-water" placeholder="1.00 - 1,000,000.00"><div class="val yellow" id="v-water" style="display:none"></div><div class="hint" id="h-water" style="display:none">待啟動期間可以修改，啟動後就不能再改。</div><div class="err" id="e-water">請輸入 1.00 - 1,000,000.00 之間的數字</div></div></div>
     <div class="row" id="r-cur" style="display:none"><div class="lbl">當前水線</div><div class="val yellow" id="v-cur"></div></div>
@@ -199,14 +214,14 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
 
 <!-- 確認視窗 A／B -->
 <div class="mask" id="m-confirm"><div class="modal sm">
-  <div class="m-head"><span id="c-title">確認新增水池設定?</span><button data-close="m-confirm">✕</button></div>
+  <div class="m-head"><span><span id="c-title">確認新增水池設定?</span><a class="spec-link" href="anti_burst_pool_auto_renew_spec_v1.0.html#pg-confirm" target="_blank">規格書 ↗</a></span><button data-close="m-confirm">✕</button></div>
   <div class="m-body" id="c-body"></div>
   <div class="m-foot"><button class="btn ghost" id="c-back">返回修改</button><button class="btn primary" id="c-ok">確認儲存</button></div>
 </div></div>
 
 <!-- 確認視窗 C（刪除） -->
 <div class="mask" id="m-del"><div class="modal sm">
-  <div class="m-head"><span>確認刪除水池設定?</span><button data-close="m-del">✕</button></div>
+  <div class="m-head"><span>確認刪除水池設定?<a class="spec-link" href="anti_burst_pool_auto_renew_spec_v1.0.html#pg-del" target="_blank">規格書 ↗</a></span><button data-close="m-del">✕</button></div>
   <div class="m-body" id="d-body"></div>
   <div class="m-foot"><button class="btn ghost" data-close="m-del">取消</button><button class="btn primary" id="d-ok">確認刪除</button></div>
 </div></div>
@@ -218,13 +233,27 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   <div class="m-foot"><button class="btn primary" data-close="m-sim">知道了</button></div>
 </div></div>
 
+<!-- 水池設定值 -->
+<div class="mask" id="m-settings"><div class="modal lg" id="settings-modal">
+  <div class="m-head"><span>水池設定值<a class="spec-link" href="anti_burst_pool_auto_renew_spec_v1.0.html#pg-settings" target="_blank">規格書 ↗</a></span><button data-close="m-settings">✕</button></div>
+  <div class="m-body">
+    <div class="hint" id="set-hint" style="margin:0 0 12px">每條線路一個值。系統建立下一期時，用這裡的值當下一期的預設水線（USD）。新增線路時自動加入，預設 300。</div>
+    <input class="inp" id="set-search" placeholder="搜尋線路">
+    <div class="set-wrap" id="set-wrap"><table class="set-tbl"><thead><tr><th>線路</th><th>預設水線（USD）</th></tr></thead><tbody id="set-body"></tbody></table></div>
+    <div class="set-count" id="set-count"></div>
+    <div class="err" id="e-set">請輸入 1.00 - 1,000,000.00 之間的數字</div>
+  </div>
+  <div class="m-foot"><button class="btn ghost" data-close="m-settings">取消</button><button class="btn primary" id="set-save">儲存</button></div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
-  // ── 展示用 GGR 表（模擬 Google 試算表「系統讀取」分頁，期別 2027-01） ──
-  var GGR = { awc:58793.85, aws081:439530.88, aws021:7.03, td1688:563.68, egs_asia:10914.83, splhos:1135.07, xo1688:-9.35, aws101:784.93 };
-  var LINES = ['awc','aws021','aws081','aws101','pb10','mps','splhos','td1688','xo1688','elitebet9myr','elitebet9krw','egs_asia'];
+  // ── 展示用：水池設定值（每條線路一個值＝下一期預設水線，新線路預設 300） ──
+  var LINES0 = ['awc','aws021','aws081','aws101','pb10','mps','splhos','td1688','xo1688','elitebet9myr','elitebet9krw','egs_asia'];
+  var SET0 = { awc:8500, aws021:300, aws081:50000, aws101:3000, pb10:1000, mps:400, splhos:300, td1688:1000, xo1688:3000, elitebet9myr:300, elitebet9krw:300, egs_asia:4000 };
+  var LINES, SETTINGS, newSeq;
   var CUR0 = { awc:15320.45, aws081:61204.18, aws021:388.2, td1688:2875.6, egs_asia:2410.33, splhos:512.9, elitebet9myr:640.12, xo1688:301.4, pb10:1240.5 };
   var CUR, NOW, rows;
   var DAYS_BEFORE = 5;
@@ -258,7 +287,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
       base('pb10', 1000, false)
     ];
   }
-  function reset(){ rows=seed(); CUR=Object.assign({},CUR0); NOW=P('2026/12/11 14:20:08'); }
+  function reset(){ rows=seed(); CUR=Object.assign({},CUR0); NOW=P('2026/12/11 14:20:08'); LINES=LINES0.slice(); SETTINGS=Object.assign({},SET0); newSeq=0; }
   reset();
   function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on');},3200); }
   function open(id){ $(id).classList.add('on'); }
@@ -267,11 +296,9 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
 
   // ── 自動新增：建立下一期（待啟動） ──
   function nextWater(r){
-    var g=GGR[r.line];
-    if(typeof g!=='number') return {v:r.water, src:'沿用前期', why:'表格找不到這條線路'};
-    if(g<0) return {v:r.water, src:'沿用前期', why:'GGR 為負數（'+fmt(g)+'）'};
-    var raw=Math.round(g*0.2), v=raw<300?300:raw;
-    return {v:v, src:'GGR', why:'GGR '+fmt(g)+' × 20% ＝'+fmt(raw)+(raw<300?'，低於 300 用 300':'')};
+    var v=SETTINGS[r.line];
+    if(typeof v!=='number') return {v:r.water, src:'沿用前期', why:'水池設定值找不到這條線路'};
+    return {v:v, src:'水池設定值', why:'水池設定值 '+fmt(v)};
   }
   function spawn(r, at){
     if(r.spawned || !r.auto || r.type!=='固定值') return null;
@@ -290,7 +317,8 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   }
 
   // ── 列表 ──
-  LINES.forEach(function(l){ var o=document.createElement('option'); o.textContent=l; $('f-line').appendChild(o); });
+  function fillLineFilter(){ var cur=$('f-line').value; $('f-line').innerHTML='<option value="">請輸入關鍵字</option>'+LINES.map(function(l){return '<option>'+l+'</option>';}).join(''); $('f-line').value=cur; }
+  fillLineFilter();
   var filt={line:'',type:'',status:''};
   function render(){
     $('now-text').textContent=F(NOW);
@@ -341,6 +369,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   function openForm(m, r){
     mode=m; editing=r||null; waiting = m==='edit' && statusOf(r)==='待啟動';
     $('form-title').textContent = m==='add'?'新增防爆水池設定':'編輯防爆水池設定';
+    $('form-spec').href='anti_burst_pool_auto_renew_spec_v1.0.html#'+(m==='add'?'pg-add':'pg-edit');
     $('i-line').innerHTML='<option value="">請選擇線路</option>'+LINES.map(function(l){return '<option>'+l+'</option>';}).join('');
     var isEdit = m==='edit';
     $('i-line').style.display=isEdit?'none':''; $('v-line').style.display=isEdit?'':'none';
@@ -407,7 +436,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     }
     if(f.auto && !(mode==='edit' && editing.spawned)){
       h+= immediate(f) ? '<div class="note">本期剩不到 5 天，儲存後會馬上建立下一期設定。</div>'
-                       : '<div class="note">本期結束前 5 天，系統會自動建立下一期設定（預設水線依上月 GGR × 20% 計算）。</div>';
+                       : '<div class="note">本期結束前 5 天，系統會自動建立下一期設定（預設水線＝「水池設定值」裡這條線路的值）。</div>';
     }
     $('c-body').innerHTML=h; close('m-form'); open('m-confirm');
   });
@@ -450,11 +479,11 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
       var res=spawn(r, NOW);
       if(!res){ return; }
       if(res.skip){ lines.push('<tr><td>'+r.line+'</td><td>下一期已有設定，跳過</td><td>—</td></tr>'); return; }
-      lines.push('<tr><td>'+r.line+'</td><td>'+fmt(r.water)+' → <b>'+fmt(res.n.v)+'</b></td><td class="'+(res.n.src==='GGR'?'':'reason-fb')+'">'+res.n.why+(res.n.reset?'；閾值大於新預設水線，改為閾值 1 ＝ 預設水線、砍牌機率 0%':'')+'</td></tr>');
+      lines.push('<tr><td>'+r.line+'</td><td>'+fmt(r.water)+' → <b>'+fmt(res.n.v)+'</b></td><td class="'+(res.n.src==='水池設定值'?'':'reason-fb')+'">'+res.n.why+(res.n.reset?'；閾值大於新預設水線，改為閾值 1 ＝ 預設水線、砍牌機率 0%':'')+'</td></tr>');
     });
     render();
     $('s-title').textContent='展示用：結束前 5 天（'+F(NOW)+'）';
-    $('s-body').innerHTML='<div class="hint" style="margin-top:0">系統讀取 GGR 表（期別 2027-01），建立 2027/01/15～2027/02/15 的下一期（待啟動）：</div>'+
+    $('s-body').innerHTML='<div class="hint" style="margin-top:0">系統讀取「水池設定值」，建立 2027/01/15～2027/02/15 的下一期（待啟動）：</div>'+
       '<table class="cmp"><thead><tr><th>線路</th><th>預設水線</th><th>來源</th></tr></thead><tbody>'+lines.join('')+'</tbody></table>';
     open('m-sim');
   });
@@ -466,10 +495,52 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     rows.forEach(function(r){ if(r.start==='2027/01/15 00:00:00') CUR[r.line]=r.water; });
     render(); toast('2027/01/15 00:00:00：上一期結束並刪除，待啟動的設定轉為啟動、水池重置');
   });
-  $('demo-reset').addEventListener('click',function(){ reset(); render(); toast('已重設展示資料'); });
+  $('demo-reset').addEventListener('click',function(){ reset(); fillLineFilter(); render(); toast('已重設展示資料'); });
+
+  // ── 水池設定值 ──
+  var draft=null;
+  function parseNum(v){ return parseFloat(String(v).replace(/,/g,'').trim()); }
+  function setValid(v){ var n=parseNum(v); return !isNaN(n) && n>=1 && n<=1000000; }
+  function renderSettings(){
+    var q=$('set-search').value.trim().toLowerCase();
+    var list=LINES.filter(function(l){ return !q || l.toLowerCase().indexOf(q)>=0; });
+    $('set-body').innerHTML = list.length ? list.map(function(l){
+      var v=draft[l];
+      return '<tr><td>'+l+'</td><td><input class="inp'+(setValid(v)?'':' bad')+'" data-line="'+l+'" value="'+(typeof v==='number'?fmt(v):v)+'"></td></tr>';
+    }).join('') : '<tr><td colspan="2" class="empty" style="padding:28px">沒有符合的線路</td></tr>';
+    $('set-count').textContent='共 '+LINES.length+' 條線路'+(q?'，符合 '+list.length+' 條':'');
+    refreshSet();
+  }
+  function setDirty(){ return LINES.some(function(l){ return parseNum(draft[l])!==SETTINGS[l]; }); }
+  function refreshSet(){ $('set-save').disabled=!setDirty(); }
+  $('btn-settings').addEventListener('click',function(){ draft=Object.assign({},SETTINGS); $('set-search').value=''; $('e-set').classList.remove('on'); renderSettings(); open('m-settings'); });
+  $('set-search').addEventListener('input',renderSettings);
+  $('set-body').addEventListener('input',function(e){ var i=e.target.closest('input'); if(!i) return; draft[i.dataset.line]=i.value; i.classList.toggle('bad',!setValid(i.value)); refreshSet(); });
+  $('set-save').addEventListener('click',function(){
+    var bad=LINES.filter(function(l){ return !setValid(draft[l]); });
+    if(bad.length){ $('e-set').classList.add('on'); $('e-set').textContent='請輸入 1.00 - 1,000,000.00 之間的數字（'+bad.join('、')+'）'; return; }
+    LINES.forEach(function(l){ SETTINGS[l]=parseNum(draft[l]); });
+    close('m-settings'); toast('已儲存');
+  });
+  // 展示用：線路資料管理新增線路 → 水池設定值自動加入、預設 300
+  $('demo-line').addEventListener('click',function(){
+    newSeq++; var l='newline0'+newSeq; LINES.push(l); SETTINGS[l]=300; fillLineFilter();
+    if($('m-settings').classList.contains('on')){ draft[l]=300; renderSettings(); }
+    toast('線路資料管理新增「'+l+'」→ 水池設定值自動加入，預設 300');
+  });
+
+  // ── 從規格書連過來：#settings／#add／#edit 直接打開對應視窗 ──
+  function openFromHash(){
+    var h=location.hash.replace('#','');
+    if(h==='settings') $('btn-settings').click();
+    else if(h==='add') openForm('add');
+    else if(h==='edit') openForm('edit', rows.find(function(r){ return r.line==='awc'; }));
+  }
+  window.addEventListener('hashchange',openFromHash);
 
   render();
-  window.__proto={ rows:function(){return rows;}, now:function(){return F(NOW);} };
+  openFromHash();
+  window.__proto={ rows:function(){return rows;}, now:function(){return F(NOW);}, settings:function(){return SETTINGS;}, lines:function(){return LINES;} };
 })();
 </script>
 </body>

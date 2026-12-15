@@ -5,9 +5,17 @@ pool_auto_no,否,No
 pool_status_pending,待啟動,Pending
 pool_status_pending_detail,待啟動（{start_time} 起啟動）,Pending (starts {start_time})
 pool_auto_checkbox,本期結束前 5 天，自動建立下一期設定,Create the next period's settings automatically 5 days before this period ends
-pool_auto_hint,下一期預設水線＝上月 GGR × 20%（四捨五入到整數，低於 300 用 300）；抓不到 GGR 時沿用本期預設水線。其他設定沿用建立當下的本期設定。,"Next period's default water line = last month's GGR × 20% (rounded to a whole number; 300 if lower than 300). If no GGR is found, this period's default water line is used. Other settings are copied from this period when the next period is created."
+pool_auto_hint,下一期預設水線＝「水池設定值」裡這條線路的值。其他設定沿用建立當下的本期設定。,Next period's default water line = this line's value in Pool Settings. Other settings are copied from this period when the next period is created.
 pool_water_pending_hint,待啟動期間可以修改，啟動後就不能再改。,Editable while pending. It can't be changed after the period starts.
 pool_current_water_pending,—（尚未啟動）,— (not started)
-pool_confirm_note_scheduled,本期結束前 5 天，系統會自動建立下一期設定（預設水線依上月 GGR × 20% 計算）。,The system will create the next period's settings 5 days before this period ends (default water line = last month's GGR × 20%).
+pool_confirm_note_scheduled,本期結束前 5 天，系統會自動建立下一期設定（預設水線＝「水池設定值」裡這條線路的值）。,The system will create the next period's settings 5 days before this period ends (default water line = this line's value in Pool Settings).
 pool_confirm_note_immediate,本期剩不到 5 天，儲存後會馬上建立下一期設定。,Less than 5 days remain in this period. The next period's settings will be created as soon as you save.
 pool_delete_note,刪除後，不會自動建立下一期。,"After deletion, the next period will not be created automatically."
+pool_settings_title,水池設定值,Pool Settings
+pool_settings_hint,每條線路一個值。系統建立下一期時，用這裡的值當下一期的預設水線（USD）。新增線路時自動加入，預設 300。,"One value per line. When the next period is created, this value becomes its default water line (USD). New lines are added automatically with a default of 300."
+pool_settings_search,搜尋線路,Search lines
+pool_settings_col_line,線路,Line
+pool_settings_col_value,預設水線（USD）,Default Water Line (USD)
+pool_settings_count,共 {count} 條線路,{count} lines
+pool_settings_count_match,符合 {count} 條,{count} matching
+pool_settings_empty,沒有符合的線路,No matching lines
