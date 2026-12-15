@@ -274,7 +274,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     return {v:v, src:'GGR', why:'GGR '+fmt(g)+' × 20% ＝'+fmt(raw)+(raw<300?'，低於 300 用 300':'')};
   }
   function spawn(r, at){
-    if(r.spawned || !r.auto) return null;
+    if(r.spawned || !r.auto || r.type!=='固定值') return null;
     var np=nextPeriod(r.end);
     r.spawned=true;
     if(rows.some(function(x){ return x!==r && x.line===r.line && !(np.end<x.start || np.start>x.end); })) return {skip:true, r:r};
@@ -317,7 +317,9 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   var mode='add', editing=null, snapshot=null, waiting=false;
   function segVal(id){ var on=$(id).querySelector('.on'); return on?on.dataset.v:''; }
   function setSeg(id,v){ $(id).querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); }); }
-  ['i-type','i-status'].forEach(function(id){ $(id).addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||$(id).classList.contains('locked')) return; setSeg(id,b.dataset.v); refresh(); }); });
+  ['i-type','i-status'].forEach(function(id){ $(id).addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||$(id).classList.contains('locked')) return; setSeg(id,b.dataset.v); if(id==='i-type') syncAuto(); refresh(); }); });
+  // 自動新增只給固定值水池：類型為百分比時隱藏並取消勾選
+  function syncAuto(){ var fixed=segVal('i-type')==='固定值'; $('r-auto').style.display=fixed?'':'none'; if(!fixed) $('i-auto').checked=false; }
   function waterEditable(){ return mode==='add' || waiting; }
   function readForm(){
     return { line: mode==='edit'?editing.line:$('i-line').value, type:segVal('i-type'), status: waiting?editing.status:segVal('i-status'),
@@ -353,6 +355,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     } else {
       fill({type:'固定值',status:'啟動',start:'2026/12/15 00:00:00',end:'2027/01/14 23:59:59',auto:false});
     }
+    syncAuto();
     snapshot=JSON.stringify(readForm());
     document.querySelectorAll('#m-form .err').forEach(function(e){e.classList.remove('on');});
     refresh(); open('m-form');
@@ -370,7 +373,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   document.querySelectorAll('#m-form input, #m-form select').forEach(function(el){ el.addEventListener('input',refresh); el.addEventListener('change',refresh); });
   $('btn-reset').addEventListener('click',function(){
     if(mode==='edit') fill(editing); else fill({type:'固定值',status:'啟動',start:'',end:'',auto:false});
-    refresh();
+    syncAuto(); refresh();
   });
   $('btn-add').addEventListener('click',function(){ openForm('add'); });
 
