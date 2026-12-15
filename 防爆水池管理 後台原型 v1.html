@@ -234,9 +234,9 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   function F(d){ return d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
   function ymd(d){ return ''+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()); }
   function nextPeriod(endStr){
-    var e=P(endStr), s=new Date(e.getTime()+1000);
-    var c=new Date(s.getFullYear(), s.getMonth(), 14, 23,59,59);
-    if(c<=s) c=new Date(s.getFullYear(), s.getMonth()+1, 14, 23,59,59);
+    var s=P(endStr); // 下一期啟動＝本期結束（同一秒），結束在下一個 15 日 00:00:00
+    var c=new Date(s.getFullYear(), s.getMonth(), 15, 0,0,0);
+    if(c<=s) c=new Date(s.getFullYear(), s.getMonth()+1, 15, 0,0,0);
     return {start:F(s), end:F(c)};
   }
   function createAt(endStr){ return new Date(P(endStr).getTime()-DAYS_BEFORE*86400000); }
@@ -245,14 +245,14 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   function seed(){
     var base = function(line, water, auto, extra){
       return Object.assign({ id: line+'_20261210_v1', line: line, type:'固定值', t:['1','',''], c:['0%','',''], floor:'0', status:'啟動', auto:auto, spawned:false,
-        start:'2026/12/15 00:00:00', end:'2027/01/14 23:59:59', mod:'2026/12/10 15:3'+(water%10)+':12', by:'admin', reason:'新增水池', water:water }, extra||{});
+        start:'2026/12/15 00:00:00', end:'2027/01/15 00:00:00', mod:'2026/12/10 15:3'+(water%10)+':12', by:'admin', reason:'新增水池', water:water }, extra||{});
     };
     return [
       base('awc', 12000, true, {by:'Milu', mod:'2026/12/11 10:02:45'}),
       base('aws081', 50000, true),
       base('aws021', 500, true),
       base('elitebet9myr', 300, true, {t:['2','',''], c:['1%','','']}),
-      base('td1688', 3000, true),
+      base('td1688', 3000, true, {t:['2000','',''], c:['5%','','']}),
       base('egs_asia', 2000, true),
       base('xo1688', 3000, true),
       base('pb10', 1000, false)
@@ -277,10 +277,14 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     if(r.spawned || !r.auto || r.type!=='固定值') return null;
     var np=nextPeriod(r.end);
     r.spawned=true;
-    if(rows.some(function(x){ return x!==r && x.line===r.line && !(np.end<x.start || np.start>x.end); })) return {skip:true, r:r};
+    if(rows.some(function(x){ return x!==r && x.line===r.line && !(np.end<=x.start || np.start>=x.end); })) return {skip:true, r:r};
     var n=nextWater(r);
+    // 照抄的閾值有任一個大於新預設水線 → 只放「閾值 1 ＝ 預設水線、砍牌機率 0%」
+    var t=r.t.slice(), c=r.c.slice(), reset=t.some(function(x){ return x!=='' && parseFloat(String(x).replace(/,/g,''))>n.v; });
+    if(reset){ t=[String(n.v),'','']; c=['0%','','']; }
     var row=Object.assign({},r,{ id:r.line+'_'+ymd(P(np.start))+'_v1', start:np.start, end:np.end, status:'啟動', spawned:false,
-      mod:F(at), by:'system', reason:'新增水池', water:n.v, t:r.t.slice(), c:r.c.slice() });
+      mod:F(at), by:'system', reason:'新增水池', water:n.v, t:t, c:c });
+    n.reset=reset;
     rows.push(row);
     return {row:row, n:n, r:r};
   }
@@ -353,7 +357,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
       $('v-cur').textContent= waiting ? '—（尚未啟動）' : fmt(CUR[r.line]!=null?CUR[r.line]:r.water);
       fill(r);
     } else {
-      fill({type:'固定值',status:'啟動',start:'2026/12/15 00:00:00',end:'2027/01/14 23:59:59',auto:false});
+      fill({type:'固定值',status:'啟動',start:'2026/12/15 00:00:00',end:'2027/01/15 00:00:00',auto:false});
     }
     syncAuto();
     snapshot=JSON.stringify(readForm());
@@ -410,7 +414,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   $('c-ok').addEventListener('click',function(){
     var f=readForm(), now=F(NOW), target;
     if(mode==='add'){
-      if(rows.some(function(r){ return r.line===f.line && !(f.end<r.start || f.start>r.end); })){ close('m-confirm'); open('m-form'); toast('同線路的時間與已建立的規則重疊，無法建立'); return; }
+      if(rows.some(function(r){ return r.line===f.line && !(f.end<=r.start || f.start>=r.end); })){ close('m-confirm'); open('m-form'); toast('同線路的時間與已建立的規則重疊，無法建立'); return; }
       target={ id:f.line+'_'+ymd(NOW)+'_v1', line:f.line, type:f.type, t:f.t, c:f.c.map(function(c){return c===''?'':c+'%';}), floor:'0', status:'啟動', auto:f.auto, spawned:false,
         start:f.start, end:f.end, mod:now, by:'Milu', reason:'新增水池', water:parseFloat(f.water) };
       rows.push(target);
@@ -436,20 +440,20 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
 
   // ── 展示用：跳到結束前 5 天 ──
   $('demo-create').addEventListener('click',function(){
-    var cand=rows.filter(function(r){ return r.end==='2027/01/14 23:59:59'; });
+    var cand=rows.filter(function(r){ return r.end==='2027/01/15 00:00:00'; });
     if(!cand.length){ toast('請先按「重設資料」'); return; }
-    NOW=createAt('2027/01/14 23:59:59');
+    NOW=createAt('2027/01/15 00:00:00');
     var lines=[];
     cand.forEach(function(r){
       if(!r.auto){ lines.push('<tr><td>'+r.line+'</td><td>未勾選自動新增</td><td>—</td></tr>'); return; }
       var res=spawn(r, NOW);
       if(!res){ return; }
       if(res.skip){ lines.push('<tr><td>'+r.line+'</td><td>下一期已有設定，跳過</td><td>—</td></tr>'); return; }
-      lines.push('<tr><td>'+r.line+'</td><td>'+fmt(r.water)+' → <b>'+fmt(res.n.v)+'</b></td><td class="'+(res.n.src==='GGR'?'':'reason-fb')+'">'+res.n.why+'</td></tr>');
+      lines.push('<tr><td>'+r.line+'</td><td>'+fmt(r.water)+' → <b>'+fmt(res.n.v)+'</b></td><td class="'+(res.n.src==='GGR'?'':'reason-fb')+'">'+res.n.why+(res.n.reset?'；閾值大於新預設水線，改為閾值 1 ＝ 預設水線、砍牌機率 0%':'')+'</td></tr>');
     });
     render();
     $('s-title').textContent='展示用：結束前 5 天（'+F(NOW)+'）';
-    $('s-body').innerHTML='<div class="hint" style="margin-top:0">系統讀取 GGR 表（期別 2027-01），建立 2027/01/15～2027/02/14 的下一期（待啟動）：</div>'+
+    $('s-body').innerHTML='<div class="hint" style="margin-top:0">系統讀取 GGR 表（期別 2027-01），建立 2027/01/15～2027/02/15 的下一期（待啟動）：</div>'+
       '<table class="cmp"><thead><tr><th>線路</th><th>預設水線</th><th>來源</th></tr></thead><tbody>'+lines.join('')+'</tbody></table>';
     open('m-sim');
   });
@@ -457,7 +461,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
   $('demo-start').addEventListener('click',function(){
     if(!rows.some(function(r){ return r.start==='2027/01/15 00:00:00'; })){ toast('請先按「跳到結束前 5 天」'); return; }
     NOW=P('2027/01/15 00:00:00');
-    rows=rows.filter(function(r){ return P(r.end)>=NOW; });
+    rows=rows.filter(function(r){ return P(r.end)>NOW; });
     rows.forEach(function(r){ if(r.start==='2027/01/15 00:00:00') CUR[r.line]=r.water; });
     render(); toast('2027/01/15 00:00:00：上一期結束並刪除，待啟動的設定轉為啟動、水池重置');
   });
