@@ -304,7 +304,7 @@
 </head>
 <body>
 <header class="head">
-  <div class="topstrip"><a class="topstrip-name" href="#home">FREE SPIN 卡狀態查詢 規格書</a><span class="topstrip-ver">V1.4</span><span class="topstrip-sep">·</span><span style="color:var(--ink-faint);font-size:13px;">Milu</span><span class="topstrip-date">2026-12-14</span><button class="theme-btn" id="theme-btn" type="button">亮／暗</button></div>
+  <div class="topstrip"><a class="topstrip-name" href="#home">FREE SPIN 卡狀態查詢 規格書</a><span class="topstrip-ver">V1.5</span><span class="topstrip-sep">·</span><span style="color:var(--ink-faint);font-size:13px;">Milu</span><span class="topstrip-date">2026-12-15</span><button class="theme-btn" id="theme-btn" type="button">亮／暗</button></div>
   <nav class="tabbar" role="tablist"><a class="tab tab-home" href="#home" data-tab="home">⌂ 首頁</a><a class="tab" href="#overview" data-tab="overview">總覽</a><a class="tab" href="#rules" data-tab="rules">名詞與規則</a><a class="tab" href="#admin" data-tab="admin">後台查詢頁</a><a class="tab" href="#events" data-tab="events">事件紀錄</a><a class="tab" href="#copy" data-tab="copy">文案</a><a class="tab" href="#dev" data-tab="dev">開發補充</a><a class="tab" href="#log" data-tab="log">修改紀錄</a></nav>
 </header>
 
@@ -314,7 +314,7 @@
   <div class="cover-tag">CMB · PLATFORM SPEC · 2026</div>
   <h1>FREE SPIN 卡狀態查詢 後台</h1>
   <p class="cover-purpose">目前後台要等 FREE SPIN 卡「全部用完」或「過期結算」後才查得到紀錄。這個功能讓營運與商務在卡片結算前，就能查到每一張已發出的卡目前是什麼狀態，並看到每張卡預期還要付多少、哪些錢卡住沒付出去，方便跟客戶對帳與追蹤活動成效。</p>
-  <div class="meta"><div><span>版本</span>V1.4</div><div><span>日期</span>2026-12-14</div><div><span>作者</span>Milu</div><div><span>平台</span>Force / Combo Gaming</div><div><span>需求單</span><a href="https://app.clickup.com/9018324368/t/z90hj3c7mz">[優化]後台-FREE SPIN卡管理查詢頁</a></div><div><span>狀態</span>草稿</div></div>
+  <div class="meta"><div><span>版本</span>V1.5</div><div><span>日期</span>2026-12-15</div><div><span>作者</span>Milu</div><div><span>平台</span>Force / Combo Gaming</div><div><span>需求單</span><a href="https://app.clickup.com/9018324368/t/z90hj3c7mz">[優化]後台-FREE SPIN卡管理查詢頁</a></div><div><span>狀態</span>草稿</div></div>
 </div>
 <div class="lcards">
   <div class="lcard" data-go="overview"><a class="lcard-h" href="#overview"><span class="ln">01</span>總覽</a><p class="ldesc">為什麼要做、Story、本版做與不做。</p><ul><li><a href="#purpose">目的與 Story</a></li><li><a href="#scope">v1 做／不做</a></li></ul></div>
@@ -353,7 +353,6 @@
 <li><span class="sn">9</span><span><b>從未轉過就到期</b>的卡，我當作<b>已結算的卡</b>，結算金額 0。</span></li>
 <li><span class="sn">10</span><span>已過期待結算超過 <b>30 天</b>、或派彩失敗超過 <b>24 小時</b>的卡，我標成<b>呆帳</b>。</span></li>
 <li><span class="sn">11</span><span>查詢與匯出<b>只讀資料</b>，不會改變任何卡片的狀態。</span></li>
-<li><span class="sn">12</span><span>每次匯出，我記下是誰、什麼時間、用了哪些篩選條件、匯出幾筆。</span></li>
 </ol>
 </section>
 <section class="section" id="scope"><div class="section-head"><span class="section-num">02</span><h2>v1 做／不做</h2></div>
@@ -367,7 +366,6 @@
 <li>卡片明細列表（分頁、排序）</li>
 <li>呆帳標示與一鍵篩選</li>
 <li>匯出 CSV（目前篩選結果）</li>
-<li>匯出紀錄</li>
 </ul></div>
 <div><h4>✘ 本版不做</h4><ul>
 <li>在查詢頁手動結算、補派彩、作廢或補發卡片</li>
@@ -559,8 +557,7 @@
 <li>看得到這個頁籤的帳號都能匯出；客戶帳號只會匯出自己線路的卡。</li>
 <li>匯出內容＝目前篩選條件下的<b>全部</b>明細（不是只有這一頁），欄位同 Ⓒ，另加一欄「是否呆帳」。</li>
 <li>CSV 只放明細：第一行是欄位名稱，接著每列一張卡，不放摘要或說明列。</li>
-<li>檔名帶資料時間：FS卡查詢_{資料時間}.csv，例：FS卡查詢_20261212_1432.csv。匯出條件記在匯出紀錄。</li>
-<li>每次匯出寫一筆匯出紀錄（見 <a href="#ev-list">事件紀錄</a>）。</li>
+<li>檔名帶資料時間：FS卡查詢_{資料時間}.csv，例：FS卡查詢_20261212_1432.csv。</li>
 </ul></div>
 <div><div class="rd-label">防呆與錯誤</div><ul class="rd-list">
 <li>沒有資料時按鈕反灰。</li>
@@ -584,9 +581,7 @@
 <div class="page" id="events" data-tab="events"><nav class="rail"><a href="#ev-list"><span class="n">01</span>事件紀錄</a></nav><main class="main">
 <section class="section" id="ev-list"><div class="section-head"><span class="section-num">01</span><h2>事件紀錄</h2></div>
 <p class="section-dek">要留下哪些紀錄、為了回答什麼問題。紀錄的欄位格式由開發決定。</p>
-<div class="ev-box">
-<div class="ev"><div class="ev-name">匯出紀錄（新增）</div><div>誰、什麼時間、用了哪些篩選條件、匯出幾筆——明細含玩家帳號，資料外流或客戶拿到的數字對不上時，查「當時是誰、用什麼條件匯的」。</div></div>
-</div>
+<div class="callout">本功能不新增事件紀錄（不記錄查詢與匯出）。</div>
 <div class="callout">卡片本身的發卡、每一局、結算紀錄沿用《FREE SPIN 卡 規格書 V2.0》的事件紀錄，本頁只讀取，不新增。</div>
 </section>
 </main></div>
@@ -734,7 +729,6 @@
 <tr><td>重試成功</td><td>派彩失敗的呆帳卡，重試成功</td><td>重新查詢</td><td>狀態變成「已領獎」，呆帳標籤消失</td></tr>
 <tr><td colspan="4"><strong>匯出</strong></td></tr>
 <tr><td>匯出全部</td><td>符合條件 120 筆，畫面每頁 50 筆</td><td>按匯出 CSV</td><td>檔案只有表頭＋120 筆明細，檔名帶資料時間；Excel 打開中文正常</td></tr>
-<tr><td>匯出紀錄</td><td>上一情境之後</td><td>查匯出紀錄</td><td>有一筆：帳號、時間、條件、120 筆</td></tr>
 <tr><td>只讀</td><td>任一張使用中的卡</td><td>查詢、匯出各 10 次</td><td>卡片狀態、次數、累積贏分都不變</td></tr>
 </tbody></table>
 </section>
@@ -773,6 +767,7 @@
 <tr><td>D16</td><td>後台語系</td><td>繁體中文＋英文兩種，文案放在規格書「多國語系文案」分頁，並提供 CSV 下載；先不放進「多國語系表(新版)」試算表。</td><td>2026-12-14</td></tr>
 <tr><td>D17</td><td>規格書中未經確認的新增項目</td><td>刪：「只看呆帳」勾選框、狀態下拉的未結算／已結算快速勾選、幣別與發放卡篩選、線路「（已停用）」標示。留：快速篩選、玩家帳號與卡序號篩選、全部明細欄位、「未使用」標籤、ⓘ 說明、資料時間、複製鈕、排序與分頁、匯出 CSV、匯出紀錄。</td><td>2026-12-14</td></tr>
 <tr><td>D18</td><td>選單位置</td><td>資料查詢 › CRM FREE SPIN卡查詢。</td><td>2026-12-14</td></tr>
+<tr><td>D19</td><td>要不要記錄匯出（誰、何時、條件、幾筆）？</td><td>不做匯出紀錄，本功能不新增事件紀錄。</td><td>2026-12-15</td></tr>
 <tr><td>D15</td><td>發卡日期最長可查多久？匯出筆數上限？</td><td>最長 3 個月；匯出最多 100,000 筆。</td><td>2026-12-12</td></tr>
 <tr><td>D7</td><td>發卡失敗、待處理的卡要不要出現？</td><td>不算，不出現在本頁。</td><td>2026-12-12</td></tr>
 <tr><td>D8</td><td>派彩失敗重試成功後的狀態</td><td>已領獎。</td><td>2026-12-12</td></tr>
@@ -789,7 +784,8 @@
 <section class="section" id="revlog"><div class="section-head"><span class="section-num">01</span><h2>修改紀錄</h2></div>
 <p class="section-dek">最新在最上方。</p>
 <table class="spec-table"><thead><tr><th>修改日期</th><th>版號</th><th>修改章節</th><th>修改摘要</th></tr></thead><tbody>
-<tr class="hl-row"><td>2026-12-14</td><td>V1.4</td><td>總覽、後台查詢頁、文案、開發補充</td><td>D16～D18：後台改為繁中＋英文，文案分頁改為「多國語系文案」中英對照並加「下載語系 CSV」按鈕；選單改到「資料查詢 › CRM FREE SPIN卡查詢」；刪除「只看呆帳」勾選框（改由快速篩選「⚠ 呆帳」處理，D5 同步修改）、狀態下拉的快速勾選、幣別與發放卡篩選、線路「（已停用）」標示</td></tr>
+<tr class="hl-row"><td>2026-12-15</td><td>V1.5</td><td>總覽、後台查詢頁 Ⓓ、事件紀錄、開發補充</td><td>D19：拿掉匯出紀錄，本功能不新增事件紀錄；驗收情境同步刪除</td></tr>
+<tr><td>2026-12-14</td><td>V1.4</td><td>總覽、後台查詢頁、文案、開發補充</td><td>D16～D18：後台改為繁中＋英文，文案分頁改為「多國語系文案」中英對照並加「下載語系 CSV」按鈕；選單改到「資料查詢 › CRM FREE SPIN卡查詢」；刪除「只看呆帳」勾選框（改由快速篩選「⚠ 呆帳」處理，D5 同步修改）、狀態下拉的快速勾選、幣別與發放卡篩選、線路「（已停用）」標示</td></tr>
 <tr><td>2026-12-12</td><td>V1.3</td><td>名詞與規則、後台查詢頁、文案、開發補充</td><td>待確認全部定案（D12～D15）：沒轉就到期的卡 Server 狀態為 6；呆帳門檻 30 天／24 小時（Server 設定值）；已過期待結算不自動結算、只標呆帳；發卡日期最長 3 個月、匯出最多 100,000 筆；文案與驗收情境帶入實際數字</td></tr>
 <tr><td>2026-12-12</td><td>V1.2</td><td>共用規則、後台查詢頁 Ⓓ、開發補充</td><td>待確認 Q6 定案為 D11：客戶帳號只查得到自己線路的卡（沿用帳號權限管理的線路範圍），由後端把關；補驗收情境與檢查清單</td></tr>
 <tr><td>2026-12-12</td><td>V1.1</td><td>總覽、名詞與規則、後台查詢頁、文案、開發補充</td><td>依 2026-12-10 衝突盤點定案（D1～D10）：拿掉統計摘要，只列明細、不做加總；新增「卡片價值」與每張卡「預期支出」欄（未轉用卡片價值、贏得多用累積贏分且不超過上限、確定金額照實際）；未使用就到期當作已結算；金額小數點後三位無條件捨去；查詢條件加「只看呆帳」勾選框；狀態預設「未結算」；填卡序號時不檢查日期；看得到頁籤就能匯出；CSV 只放明細、檔名帶資料時間；發卡失敗的卡不列入；派彩重試成功＝已領獎；線框補齊欄位、流程圖補「沒轉就到期」；待確認改為 Q1～Q3、Q5、Q6</td></tr>
