@@ -287,7 +287,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
       base('pb10', 1000, false)
     ];
   }
-  function reset(){ rows=seed(); CUR=Object.assign({},CUR0); NOW=P('2026/12/11 14:20:08'); LINES=LINES0.slice(); SETTINGS=Object.assign({},SET0); newSeq=0; }
+  function reset(){ rows=seed(); CUR=Object.assign({},CUR0); NOW=P('2026/12/11 14:20:08'); LINES=LINES0.slice(); SETTINGS=Object.assign({},SET0); newSeq=0; window.__usedIds={}; }
   reset();
   function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on');},3200); }
   function open(id){ $(id).classList.add('on'); }
@@ -300,6 +300,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     if(typeof v!=='number') return {v:r.water, src:'沿用前期', why:'水池設定值找不到這條線路'};
     return {v:v, src:'水池設定值', why:'水池設定值 '+fmt(v)};
   }
+  function newId(line, ymdStr){ var n=1; while(rows.some(function(x){ return x.id===line+'_'+ymdStr+'_v'+n; }) || (window.__usedIds||{})[line+'_'+ymdStr+'_v'+n]) n++; (window.__usedIds=window.__usedIds||{})[line+'_'+ymdStr+'_v'+n]=1; return line+'_'+ymdStr+'_v'+n; } // D30：序號往上加、不補號
   function spawn(r, at){
     if(r.spawned || !r.auto || r.type!=='固定值') return null;
     var np=nextPeriod(r.end);
@@ -310,7 +311,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     // 照抄的閾值有任一個大於新預設水線 → 只放「閾值 1 ＝ 1、砍牌機率 0%」
     var t=r.t.slice(), c=r.c.slice(), reset=t.some(function(x){ return x!=='' && parseFloat(String(x).replace(/,/g,''))>n.v; });
     if(reset){ t=['1','','']; c=['0%','','']; } // D27：閾值 1 ＝ 1、砍牌機率 0%
-    var row=Object.assign({},r,{ id:r.line+'_'+ymd(P(np.start))+'_v1', start:np.start, end:np.end, status:'啟動', spawned:false,
+    var row=Object.assign({},r,{ id:newId(r.line, ymd(P(np.start))), start:np.start, end:np.end, status:'啟動', spawned:false,
       mod:F(at), by:'system', reason:'新增水池', water:n.v, t:t, c:c });
     n.reset=reset;
     rows.push(row);
@@ -446,7 +447,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
     var f=readForm(), now=F(NOW), target;
     if(mode==='add'){
       if(rows.some(function(r){ return r.line===f.line && !(f.end<=r.start || f.start>=r.end); })){ close('m-confirm'); open('m-form'); toast('同線路的時間與已建立的規則重疊，無法建立'); return; }
-      target={ id:f.line+'_'+ymd(NOW)+'_v1', line:f.line, type:f.type, t:f.t, c:f.c.map(function(c){return c===''?'':c+'%';}), floor:'0', status:'啟動', auto:f.auto, spawned:false,
+      target={ id:newId(f.line, ymd(NOW)), line:f.line, type:f.type, t:f.t, c:f.c.map(function(c){return c===''?'':c+'%';}), floor:'0', status:'啟動', auto:f.auto, spawned:false,
         start:f.start, end:f.end, mod:now, by:'Milu', reason:'新增水池', water:parseFloat(f.water) };
       rows.push(target);
     } else {
