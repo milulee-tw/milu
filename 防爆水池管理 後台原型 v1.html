@@ -480,7 +480,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1680px}
       if(!r.auto){ lines.push('<tr><td>'+r.line+'</td><td>未勾選自動新增</td><td>—</td></tr>'); return; }
       var res=spawn(r, NOW);
       if(!res){ return; }
-      if(res.skip){ lines.push('<tr><td>'+r.line+'</td><td>下一期已有設定，跳過</td><td>—</td></tr>'); return; }
+      if(res.skip){ lines.push('<tr><td>'+r.line+'</td><td>跳過：'+(res.why||'時間重疊')+'</td><td>—</td></tr>'); return; }
       lines.push('<tr><td>'+r.line+'</td><td>'+fmt(r.water)+' → <b>'+fmt(res.n.v)+'</b></td><td class="'+(res.n.src==='水池設定值'?'':'reason-fb')+'">'+res.n.why+(res.n.reset?'；閾值大於新預設水線，改為閾值 1 ＝ 1、砍牌機率 0%':'')+'</td></tr>');
     });
     render();
