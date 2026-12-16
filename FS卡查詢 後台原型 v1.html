@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM FREE SPIN卡查詢 後台原型 v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F7F7F6; --surface-3:#F1F1F0;
+  --ink:#1A1A1A; --ink-soft:#434343; --ink-faint:#8A8A8A;
+  --line:#E4E4E2; --line-strong:#D0D0CE;
+  --accent:#E92B0D; --accent-ink:#B8220A; --accent-soft:#FDECE8;
+  --good:#1F7A4D; --good-soft:#E3F2EA; --warn:#B42318; --warn-soft:#FBEAE8;
+  --info:#2F5FB3; --info-soft:#E8EEF8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans','Noto Sans TC',sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:14px;color:var(--ink)}
+.app{display:flex;min-height:100vh}
+.side{width:232px;flex-shrink:0;border-right:1px solid var(--line);padding:22px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:0 12px 18px}
+.brand i{width:24px;height:24px;border-radius:7px;background:var(--accent);display:inline-block}
+.grp{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-weight:700;color:var(--ink);border-radius:10px}
+.grp span.c{color:var(--ink-faint);font-size:11px}
+.item{display:block;padding:9px 12px 9px 24px;border-radius:999px;color:var(--ink-soft);font-weight:500;margin:2px 0}
+.item.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.ver{color:var(--ink-faint);font-size:12px;padding:0 12px}
+.now-tag{font-size:11px;color:var(--ink-faint);padding:0 12px}
+.demo{border:1px dashed var(--line-strong);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;color:var(--ink-soft);text-align:left}
+.demo:hover{border-color:var(--ink)}
+.demo.on{border-style:solid;border-color:var(--ink);color:var(--ink)}
+.main{flex:1;min-width:0}
+.top{height:64px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 32px;border-bottom:1px solid var(--line);color:var(--ink-soft)}
+.top a{color:var(--ink-soft);text-decoration:none;font-weight:500}
+.top a:hover{color:var(--accent)}
+.lang{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;overflow:hidden}
+.lang button{border:none;background:var(--surface);padding:5px 12px;font-size:12px;font-weight:700;color:var(--ink-faint)}
+.lang button.on{background:var(--ink);color:#fff}
+.acct{font-size:12px;color:var(--ink-faint)}
+.tabs{border-bottom:1px solid var(--line);padding:0 32px}
+.tabs span{display:inline-block;padding:12px 4px;border-bottom:2px solid var(--accent);font-weight:700}
+.content{padding:24px 32px 60px}
+h1{font-size:22px;margin-bottom:18px}
+.filters{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.f label{display:block;font-size:12px;color:var(--ink-faint);margin-bottom:6px}
+.sel,.inp{height:40px;border:1px solid var(--line-strong);border-radius:999px;padding:0 14px;background:var(--surface)}
+.sel{min-width:180px;text-align:left;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;font-weight:500}
+.sel:after{content:'▾';color:var(--ink-faint);font-size:11px}
+.inp{width:190px}
+.inp.date{width:150px}
+.inp.err{border-color:var(--warn)}
+.dash{color:var(--ink-faint);padding:0 4px;line-height:40px}
+.ms{position:relative}
+.pop{position:absolute;top:44px;left:0;z-index:20;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.12);padding:8px;min-width:240px;display:none}
+.pop.on{display:block}
+.pop label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:13px;color:var(--ink);margin:0;cursor:pointer}
+.pop label:hover{background:var(--surface-2)}
+.pop input.q{width:100%;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;margin-bottom:6px}
+.btn{height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);font-weight:700;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:disabled{background:var(--surface-3);border-color:var(--surface-3);color:var(--ink-faint);cursor:not-allowed}
+.errmsg{color:var(--warn);font-size:12px;margin-top:8px;min-height:18px}
+.quick{display:flex;align-items:center;gap:8px;margin:14px 0 14px}
+.qp{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);font-weight:700;color:var(--ink-soft);font-size:13px}
+.qp.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qp.bad.on{background:var(--warn);border-color:var(--warn)}
+.datatime{margin-left:auto;color:var(--ink-faint);font-size:12px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.card-tools{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--ink-faint);font-size:13px}
+.tbl-scroll{overflow-x:auto}
+table.t{border-collapse:separate;border-spacing:0;width:100%;min-width:2200px}
+.t th{background:var(--surface-2);text-align:left;font-size:12px;color:var(--ink-soft);font-weight:700;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t th.sort{cursor:pointer}
+.t th.sort:after{content:' ↕';color:var(--ink-faint)}
+.t th.sort.asc:after{content:' ↑';color:var(--ink)}
+.t th.sort.desc:after{content:' ↓';color:var(--ink)}
+.t td{padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface)}
+.t td.num{text-align:right;font-variant-numeric:tabular-nums}
+.t th.num{text-align:right}
+.t .stick{position:sticky;left:0;z-index:2;box-shadow:1px 0 0 var(--line)}
+.t th.stick{z-index:3}
+.t tr:last-child td{border-bottom:none}
+.cno{font-family:'DM Mono',ui-monospace,monospace;font-size:12.5px}
+.cp{border:1px solid var(--line);background:var(--surface);border-radius:6px;font-size:11px;padding:1px 6px;margin-left:6px;color:var(--ink-soft)}
+.cp:hover{border-color:var(--ink)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface-3);color:var(--ink-soft)}
+.pill.s1{background:var(--info-soft);color:var(--info)}
+.pill.s2{background:var(--good-soft);color:var(--good)}
+.pill.s3{background:#E7F0FD;color:#1D4ED8}
+.pill.s4{background:#FCF1E4;color:#C2620A}
+.pill.s7{background:var(--warn-soft);color:var(--warn)}
+.tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
+.tag.bad{background:var(--warn);color:#fff}
+.tag.unused{background:var(--surface-3);color:var(--ink-faint);border:1px solid var(--line-strong)}
+.tip{position:relative;display:inline-block;margin-left:4px;width:16px;height:16px;border-radius:50%;border:1px solid var(--ink-faint);color:var(--ink-faint);font-size:10px;line-height:14px;text-align:center;cursor:help;font-weight:700}
+.tip .bubble{display:none;position:absolute;top:22px;left:-120px;width:300px;white-space:normal;background:var(--ink);color:#fff;font-weight:500;font-size:12px;line-height:1.6;padding:10px 12px;border-radius:10px;z-index:30;text-align:left}
+#tipbox{position:fixed;display:none;width:300px;background:var(--ink);color:#fff;font-weight:500;font-size:12px;line-height:1.6;padding:10px 12px;border-radius:10px;z-index:80;text-align:left;white-space:normal;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#tipbox.on{display:block}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:20px;padding:12px 16px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:13px}
+.pager select{height:30px;border:1px solid var(--line-strong);border-radius:999px;padding:0 10px;background:var(--surface)}
+.pager button{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:30px;height:30px}
+.pager button:disabled{color:var(--line-strong);cursor:not-allowed}
+.empty{padding:60px;text-align:center;color:var(--ink-faint)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;display:none;z-index:60}
+.toast.on{display:block}
+.muted{color:var(--ink-faint)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i></i><span data-i="side_brand">營運後台</span></div>
+    <div class="grp">線路管理 <span class="c">▼</span></div>
+    <div class="grp">遊戲管理 <span class="c">▼</span></div>
+    <div class="grp">模板管理 <span class="c">▼</span></div>
+    <div class="grp">CRM活動 <span class="c">▼</span></div>
+    <div class="grp">資料查詢 <span class="c">▲</span></div>
+    <a class="item">投注資料查詢</a>
+    <a class="item on" data-i="fsq_menu">CRM FREE SPIN卡查詢</a>
+    <div class="side-foot">
+      <div class="now-tag">展示用目前時間：<b id="now-text"></b></div>
+      <button class="demo on" id="demo-ops">展示用：營運帳號（全部線路）</button>
+      <button class="demo" id="demo-client">展示用：客戶帳號（只有 AWS081）</button>
+      <button class="demo" id="demo-reset">展示用：重設</button>
+      <div class="ver">原型 v1 · 對應規格書 V1.6</div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <a href="fs_card_status_query_spec_v1.0.html#admin" target="_blank" title="開啟規格書（另開分頁）">📄 對照規格書</a>
+      <span class="acct" id="acct-text"></span>
+      <span class="lang"><button id="lang-zh" class="on">繁體中文</button><button id="lang-en">English</button></span>
+    </div>
+    <div class="tabs"><span data-i="fsq_menu">CRM FREE SPIN卡查詢</span></div>
+    <div class="content">
+      <h1 data-i="fsq_menu">CRM FREE SPIN卡查詢</h1>
+      <div class="filters" id="filters">
+        <div class="f ms" id="ms-line"><label data-i="fsq_f_line">線路</label><button class="sel" type="button"></button><div class="pop"></div></div>
+        <div class="f ms" id="ms-camp"><label data-i="fsq_f_campaign">活動</label><button class="sel" type="button"></button><div class="pop"></div></div>
+        <div class="f"><label data-i="fsq_f_issue_date">發卡日期</label><input class="inp date" id="d-from" placeholder="YYYY-MM-DD" maxlength="10"><span class="dash">～</span><input class="inp date" id="d-to" placeholder="YYYY-MM-DD" maxlength="10"></div>
+        <div class="f ms" id="ms-status"><label data-i="fsq_f_status">狀態</label><button class="sel" type="button" style="min-width:210px"></button><div class="pop"></div></div>
+        <div class="f"><label data-i="fsq_f_player">玩家帳號</label><input class="inp" id="i-player"></div>
+        <div class="f"><label data-i="fsq_f_card_no">卡序號</label><input class="inp" id="i-card" style="width:240px"></div>
+        <button class="btn primary" id="btn-search" data-i="fsq_btn_search">查詢</button>
+        <button class="btn" id="btn-clear" data-i="fsq_btn_clear">清除</button>
+      </div>
+      <div class="errmsg" id="errmsg"></div>
+      <div class="quick" id="quick">
+        <button class="qp" data-q="all" data-i="fsq_opt_all">全部</button>
+        <button class="qp" data-q="unsettled" data-i="fsq_opt_unsettled">未結算</button>
+        <button class="qp" data-q="settled" data-i="fsq_opt_settled">已結算</button>
+        <button class="qp bad" data-q="bad"><span data-i="fsq_opt_baddebt">⚠ 呆帳</span><span class="tip" id="tip-bad">i<span class="bubble" data-i="fsq_tip_baddebt"></span></span></button>
+        <span class="datatime" id="datatime"></span>
+      </div>
+      <div class="card" id="list-card">
+        <div class="card-tools"><span id="count-text"></span><button class="btn" id="btn-export" style="height:34px" data-i="fsq_btn_export">匯出 CSV</button></div>
+        <div class="tbl-scroll" id="tbl-scroll">
+          <table class="t" id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+        </div>
+        <div class="pager"><span id="pg-size-wrap"></span><span id="pg-range"></span><button id="pg-prev">‹</button><button id="pg-next">›</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="tipbox"></div>
+<script>
+var I18N = {"fsq_menu": {"en": "CRM FREE SPIN Card Lookup", "zh": "CRM FREE SPIN卡查詢"}, "fsq_f_line": {"en": "Line", "zh": "線路"}, "fsq_f_campaign": {"en": "Campaign", "zh": "活動"}, "fsq_f_issue_date": {"en": "Issue Date", "zh": "發卡日期"}, "fsq_f_status": {"en": "Status", "zh": "狀態"}, "fsq_f_player": {"en": "Player Account", "zh": "玩家帳號"}, "fsq_f_card_no": {"en": "Card No.", "zh": "卡序號"}, "fsq_opt_all": {"en": "All", "zh": "全部"}, "fsq_opt_unsettled": {"en": "Unsettled", "zh": "未結算"}, "fsq_opt_settled": {"en": "Settled", "zh": "已結算"}, "fsq_opt_baddebt": {"en": "⚠ Bad Debt", "zh": "⚠ 呆帳"}, "fsq_btn_search": {"en": "Search", "zh": "查詢"}, "fsq_btn_clear": {"en": "Clear", "zh": "清除"}, "fsq_st_1": {"en": "Not Yet Active", "zh": "未生效"}, "fsq_st_2": {"en": "Available", "zh": "可使用"}, "fsq_st_3": {"en": "In Use", "zh": "使用中"}, "fsq_st_4": {"en": "Expired – Pending Settlement", "zh": "已過期待結算"}, "fsq_st_5": {"en": "Claimed", "zh": "已領獎"}, "fsq_st_6": {"en": "Expired – Settled", "zh": "過期已結算"}, "fsq_st_7": {"en": "Claiming (Payout Failed)", "zh": "領取中（派彩失敗）"}, "fsq_tag_baddebt": {"en": "⚠ Bad Debt", "zh": "⚠ 呆帳"}, "fsq_tag_unused": {"en": "Unused", "zh": "未使用"}, "fsq_col_card_no": {"en": "Card No.", "zh": "卡序號"}, "fsq_col_player": {"en": "Player Account", "zh": "玩家帳號"}, "fsq_col_line": {"en": "Line", "zh": "線路"}, "fsq_col_currency": {"en": "Currency", "zh": "幣別"}, "fsq_col_campaign_id": {"en": "Campaign ID", "zh": "活動 ID"}, "fsq_col_card_template": {"en": "Card Template", "zh": "發放卡"}, "fsq_col_bet": {"en": "Bet per Spin", "zh": "每轉押注"}, "fsq_col_spins": {"en": "Spins Used / Total", "zh": "已轉／總次數"}, "fsq_col_card_value": {"en": "Card Value", "zh": "卡片價值"}, "fsq_col_acc_win": {"en": "Accumulated Win", "zh": "累積贏分"}, "fsq_col_max_payout": {"en": "Max Payout", "zh": "結算上限"}, "fsq_col_expected": {"en": "Expected Payout", "zh": "預期支出"}, "fsq_col_status": {"en": "Status", "zh": "狀態"}, "fsq_col_issued_at": {"en": "Issued At", "zh": "發卡時間"}, "fsq_col_start_at": {"en": "Start Time", "zh": "開始時間"}, "fsq_col_expire_at": {"en": "Expiry Time", "zh": "到期時間"}, "fsq_col_settled_amt": {"en": "Settled Amount", "zh": "結算金額"}, "fsq_col_settled_at": {"en": "Settled At", "zh": "結算時間"}, "fsq_col_is_baddebt": {"en": "Bad Debt", "zh": "是否呆帳"}, "fsq_val_yes": {"en": "Yes", "zh": "是"}, "fsq_val_no": {"en": "No", "zh": "否"}, "fsq_total": {"en": "Total {count} records", "zh": "共 {count} 筆"}, "fsq_per_page": {"en": "{size} per page", "zh": "每頁 {size} 筆"}, "fsq_btn_copy": {"en": "Copy", "zh": "複製"}, "fsq_btn_export": {"en": "Export CSV", "zh": "匯出 CSV"}, "fsq_csv_filename": {"en": "FS_Card_Lookup_{datetime}.csv", "zh": "FS卡查詢_{datetime}.csv"}, "fsq_tip_expected": {"en": "Expected payout for unsettled cards: card value if never spun; accumulated win (capped at max payout) if it exceeds the card value; the confirmed amount once it is fixed.", "zh": "未結算的卡預計要付的金額：沒轉過用卡片價值；轉過且贏得比卡片價值多時用累積贏分（不超過結算上限）；金額已確定的卡用確定金額。"}, "fsq_tip_baddebt": {"en": "Cards expired for more than 30 days without settlement, or expired cards with a failed payout.", "zh": "已過期超過 30 天仍未結算，或派彩失敗且卡片已過期的卡。"}, "fsq_data_time": {"en": "Data as of: {datetime}", "zh": "資料時間：{datetime}"}, "fsq_empty": {"en": "No cards match your criteria", "zh": "沒有符合條件的卡片"}, "fsq_err_date_range": {"en": "Issue date range cannot exceed 3 months", "zh": "發卡日期最多只能查 3 個月"}, "fsq_err_date_order": {"en": "Start date cannot be later than end date", "zh": "開始日期不能晚於結束日期"}, "fsq_loading_search": {"en": "Searching…", "zh": "查詢中…"}, "fsq_loading_export": {"en": "Exporting…", "zh": "匯出中…"}, "fsq_err_timeout": {"en": "Search timed out. Please narrow your criteria and try again.", "zh": "查詢逾時，請縮小查詢範圍後再試"}, "fsq_err_export_limit": {"en": "More than 100,000 records. Please narrow your criteria before exporting.", "zh": "資料超過 100,000 筆，請縮小查詢範圍後再匯出"}, "fsq_err_no_permission": {"en": "No permission", "zh": "沒有權限"}};
+(function(){
+  var EXTRA = {side_brand:{zh:'營運後台',en:'Admin'}, acct_ops:{zh:'登入：Milu（營運）',en:'Signed in: Milu (Ops)'}, acct_client:{zh:'登入：awc_aws081（客戶）',en:'Signed in: awc_aws081 (Client)'}, copied:{zh:'已複製',en:'Copied'}, exported:{zh:'已匯出',en:'Exported'}};
+  for(var k in EXTRA) I18N[k]=EXTRA[k];
+  var LANG='zh', $=function(id){return document.getElementById(id);};
+  function T(k,v){ var s=(I18N[k]||{})[LANG]||k; if(v) for(var x in v) s=s.split('{'+x+'}').join(v[x]); return s; }
+  var NOW=new Date(2026,11,16,10,30,0);
+  var LINES=['AWS081','AWS101','PB10','MPS'], CUR={AWS081:'PHP',AWS101:'THB',PB10:'PHP',MPS:'PHP'}, SYM={PHP:'₱',THB:'฿'};
+  var CAMPS=['CHEST1201','CHEST1208','CHEST1115'];
+  var TPL={'1':{n:'1★ 入門卡',bet:{PHP:1,THB:1}},'3':{n:'3★ 標準卡',bet:{PHP:5,THB:5}},'5':{n:'5★ 豪華卡',bet:{PHP:20,THB:20}}};
+  var rows=[], account='ops';
+  function pad(n){return (n<10?'0':'')+n;}
+  function F(d){return d?d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()):'—';}
+  function D(y,m,d,h,mi){return new Date(y,m-1,d,h||0,mi||0,(mi===59&&h===23)?59:(!h&&!mi?0:((d*7+(mi||0))%60)));}
+  function trunc(x){return Math.floor(x*1000+1e-7)/1000;}
+  function money(c,x){ if(x===null||x===undefined) return '—'; var v=trunc(x); return (SYM[c]||'')+v.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3}); }
+  function rnd(seed){ var x=Math.sin(seed)*10000; return x-Math.floor(x); }
+  function mk(i,line,camp,star,status,opt){
+    var cur=CUR[line], t=TPL[star], bet=t.bet[cur], spins=10, mult=10;
+    var issued=opt.issued, start=opt.start||issued, exp=opt.exp;
+    var r={id:'RWD_FS_'+(1000+Number(star)*6)+'_'+opt.code, player:opt.player, line:line, cur:cur, camp:camp, tpl:t.n, bet:bet, used:opt.used||0, spins:spins,
+      value:bet*spins, acc:opt.acc||0, cap:bet*spins*mult, raw:status, issued:issued, start:start, exp:exp, settled:(opt.settled===undefined?null:opt.settled), returned:!!opt.returned, settledAt:opt.settledAt||null, failAt:opt.failAt||null};
+    return r;
+  }
+  function seed(){
+    var R=[], n=0, codes='KQJE1KKCV2,ZCN4Z2A8RN,M2QX81LTB0,H7PD2KQ9XA,T4WV8ZLM3C,B9RF6NDU2E,Q1XS7GHT4K,L5NY3PWE8D,C8GK2RAV7M,V3HT9QZN1B,W6JD4XKC5P,F2MB8NRY6T,R7QL1VDE9S,Y4CZ6TPH2G,N9EW3KAM7X,D1UV5LRB8Q,P6SX2GHN4J,G8TK7YCF1W,A3MR9DQE5V,X5LB1NWT6H,J2ZP8KDM3R,U7CF4VHS9L,E4NQ6BXG2T,S9DT3JRW7K,K1VH8MPC5Y,O6RG2ZLN4B,I3WK7QDX8F,H9BM5TCV1S,Z2PJ6NRE7D,M8LX4GKA3W'.split(',');
+    function add(line,camp,star,st,o){ o.code=codes[n%codes.length]+String(n).padStart(2,'0').slice(-2); o.player=o.player||((line==='AWS101'?'th_':'ph_')+'player'+pad((n*7)%97+1)); R.push(mk(n++,line,camp,star,st,o)); }
+    // 未生效
+    add('AWS081','CHEST1208','3',1,{issued:D(2026,12,15,20,1),start:D(2026,12,18),exp:D(2026,12,24,23,59)});
+    add('MPS','CHEST1208','1',1,{issued:D(2026,12,15,21,40),start:D(2026,12,18),exp:D(2026,12,24,23,59)});
+    // 可使用
+    [['AWS081','3'],['AWS081','1'],['AWS101','3'],['PB10','5'],['MPS','1'],['AWS081','5'],['AWS101','1']].forEach(function(a,i){ add(a[0],'CHEST1201',a[1],2,{issued:D(2026,12,10+(i%5),9+i,5),exp:D(2026,12,20+(i%4),23,59)}); });
+    // 使用中
+    [['AWS081','3',6,120],['AWS081','3',3,20],['AWS101','5',8,3420.5],['PB10','3',9,800],['MPS','1',2,1.3257],['AWS081','5',5,150],['AWS101','3',4,95.75],['PB10','1',7,12.5]].forEach(function(a,i){ add(a[0],'CHEST1201',a[1],3,{issued:D(2026,12,5+i,14,i*7),exp:D(2026,12,18+(i%5),23,59),used:a[2],acc:a[3]}); });
+    // 已過期待結算（含呆帳：到期超過 30 天）
+    add('AWS081','CHEST1115','3',4,{issued:D(2026,10,23,18,40),exp:D(2026,11,2,23,59),used:4,acc:20});
+    add('PB10','CHEST1115','5',4,{issued:D(2026,10,25,11,20),exp:D(2026,11,4,23,59),used:9,acc:2610});
+    add('AWS101','CHEST1201','3',4,{issued:D(2026,12,1,12,0),exp:D(2026,12,10,23,59),used:6,acc:42});
+    add('AWS081','CHEST1201','1',4,{issued:D(2026,12,2,8,30),exp:D(2026,12,12,23,59),used:10,acc:6.4});
+    // 領取中（派彩失敗）
+    add('AWS081','CHEST1201','3',7,{issued:D(2026,12,8,10,0),exp:D(2026,12,18,23,59),used:10,acc:300,failAt:D(2026,12,14,9,12)});
+    add('PB10','CHEST1115','3',7,{issued:D(2026,11,28,15,0),exp:D(2026,12,8,23,59),used:10,acc:75,failAt:D(2026,12,8,20,10)});
+    add('AWS101','CHEST1201','3',7,{issued:D(2026,12,1,9,30),exp:D(2026,12,11,23,59),used:10,acc:60,returned:true});
+    add('MPS','CHEST1208','1',7,{issued:D(2026,12,12,16,0),exp:D(2026,12,22,23,59),used:10,acc:18,failAt:D(2026,12,16,8,40)});
+    // 已領獎
+    [['AWS081','3',180],['AWS101','5',1250],['PB10','1',4.2],['MPS','3',62],['AWS081','1',0],['AWS101','3',500]].forEach(function(a,i){ add(a[0],'CHEST1201',a[1],5,{issued:D(2026,12,3+i,13,i*5),exp:D(2026,12,13+i,23,59),used:10,acc:a[2],settled:Math.min(a[2],TPL[a[1]].bet[CUR[a[0]]]*100),settledAt:D(2026,12,4+i,15,10+i)}); });
+    // 過期已結算（有使用）
+    add('AWS081','CHEST1115','3',6,{issued:D(2026,11,20,9,0),exp:D(2026,11,30,23,59),used:7,acc:88,settled:88,settledAt:D(2026,12,2,10,4)});
+    add('PB10','CHEST1115','1',6,{issued:D(2026,11,21,9,0),exp:D(2026,12,1,23,59),used:3,acc:2.25,settled:2.25,settledAt:D(2026,12,3,19,30)});
+    // 沒轉就到期：一筆資料庫仍是 4（玩家沒登入），一筆已是 6
+    add('AWS081','CHEST1201','3',4,{issued:D(2026,12,1,11,0),exp:D(2026,12,11,23,59),used:0,acc:0});
+    add('AWS101','CHEST1201','1',6,{issued:D(2026,12,1,11,30),exp:D(2026,12,11,23,59),used:0,acc:0,settled:0,settledAt:D(2026,12,13,9,0)});
+    add('MPS','CHEST1115','3',4,{issued:D(2026,11,1,10,0),exp:D(2026,11,10,23,59),used:0,acc:0});
+    // 多補一些可使用的卡，讓分頁有第 2 頁
+    for(var k=0;k<36;k++){ var ln=LINES[k%4]; add(ln,CAMPS[k%2],['1','3','5'][k%3],k%3===0?3:2,{issued:D(2026,12,1+(k%4),8+(k%10),(k*13)%60),exp:D(2026,12,17+(k%7),23,59),used:k%3===0?(k%9)+1:0,acc:k%3===0?Math.round(rnd(k)*4000)/100:0}); }
+    return R;
+  }
+  // 依規格書 V1.6 算畫面狀態、預期支出、呆帳
+  function view(r){
+    var expired=r.exp<NOW, st=r.raw, unused=false;
+    if(expired && r.used===0 && (st===4||st===6)){ st=6; unused=true; }
+    if(r.returned && expired && st===7) st=4; // 派彩退回且已過期 → 已過期待結算
+    var exp=null, bad=false;
+    if(st===1||st===2) exp=r.value;
+    else if(st===3) exp=Math.max(r.value, Math.min(r.acc,r.cap));
+    else if(st===4||st===7) exp=Math.min(r.acc,r.cap);
+    if(st===4 && (NOW-r.exp)>30*86400000) bad=true;
+    if(st===7 && expired) bad=true; // D21：領取中的卡過期後才算呆帳
+    var settled = (st===5||st===6) ? (unused?0:r.settled) : null;
+    return {st:st,unused:unused,exp:exp,bad:bad,settled:settled};
+  }
+  var STATE={lines:[],camps:[],status:[1,2,3,4,7],from:'2026-12-01',to:'2026-12-16',player:'',card:'',quick:'unsettled',bad:false,sort:{k:'issued',d:'desc'},page:1,size:50,dataTime:NOW};
+  function visibleLines(){ return account==='client'?['AWS081']:LINES; }
+  function ms(id,opts,selected,label,onChange,search){
+    var box=$(id), btn=box.querySelector('.sel'), pop=box.querySelector('.pop');
+    function txt(){ btn.textContent = selected().length===0||selected().length===opts().length ? T('fsq_opt_all') : selected().map(label).join(', '); }
+    btn.onclick=function(e){ e.stopPropagation(); document.querySelectorAll('.pop.on').forEach(function(p){ if(p!==pop) p.classList.remove('on'); }); pop.classList.toggle('on'); draw(); };
+    function draw(){ var h=search?'<input class="q" placeholder="搜尋…">':''; opts().forEach(function(o){ h+='<label><input type="checkbox" value="'+o+'"'+(selected().indexOf(o)>=0?' checked':'')+'> '+label(o)+'</label>'; }); pop.innerHTML=h;
+      pop.querySelectorAll('input[type=checkbox]').forEach(function(c){ c.onchange=function(){ var v=isNaN(+c.value)?c.value:+c.value; var s=selected().slice(); if(c.checked){ if(s.indexOf(v)<0) s.push(v);} else s=s.filter(function(x){return x!==v;}); onChange(s); txt(); }; });
+      pop.onclick=function(e){e.stopPropagation();}; }
+    txt(); return {txt:txt};
+  }
+  var msLine, msCamp, msStatus;
+  function buildFilters(){
+    msLine=ms('ms-line',visibleLines,function(){return STATE.lines;},function(x){return x;},function(s){STATE.lines=s;},true);
+    msCamp=ms('ms-camp',function(){return CAMPS;},function(){return STATE.camps;},function(x){return x;},function(s){STATE.camps=s;},true);
+    msStatus=ms('ms-status',function(){return [1,2,3,4,5,6,7];},function(){return STATE.status;},function(x){return T('fsq_st_'+x);},function(s){STATE.status=s; STATE.bad=false; STATE.quick=null; syncQuick();},false);
+    $('d-from').value=STATE.from; $('d-to').value=STATE.to; $('i-player').value=STATE.player; $('i-card').value=STATE.card;
+  }
+  document.addEventListener('click',function(){ document.querySelectorAll('.pop.on').forEach(function(p){p.classList.remove('on');}); });
+  function syncQuick(){
+    document.querySelectorAll('.qp').forEach(function(b){ b.classList.toggle('on', b.dataset.q===STATE.quick || (b.dataset.q==='bad'&&STATE.bad)); });
+    if(msStatus) msStatus.txt();
+  }
+  function validate(){
+    $('errmsg').textContent=''; $('d-from').classList.remove('err'); $('d-to').classList.remove('err');
+    if(STATE.card) return true;
+    var re=/^\d{4}-\d{2}-\d{2}$/; if(!re.test(STATE.from)||!re.test(STATE.to)){ $('errmsg').textContent='YYYY-MM-DD'; return false; }
+    var a=new Date(STATE.from+'T00:00:00'), b=new Date(STATE.to+'T00:00:00');
+    if(a>b){ $('errmsg').textContent=T('fsq_err_date_order'); $('d-from').classList.add('err'); return false; }
+    var lim=new Date(a); lim.setMonth(lim.getMonth()+3);
+    if(b>lim){ $('errmsg').textContent=T('fsq_err_date_range'); $('d-to').classList.add('err'); return false; }
+    return true;
+  }
+  function filtered(){
+    var vl=visibleLines();
+    return rows.map(function(r){ var v=view(r); return Object.assign({},r,v); }).filter(function(r){
+      if(vl.indexOf(r.line)<0) return false;
+      if(STATE.card) return r.id===STATE.card;
+      if(STATE.lines.length && STATE.lines.indexOf(r.line)<0) return false;
+      if(STATE.camps.length && STATE.camps.indexOf(r.camp)<0) return false;
+      var d=new Date(r.issued.getFullYear(),r.issued.getMonth(),r.issued.getDate());
+      if(d<new Date(STATE.from+'T00:00:00') || d>new Date(STATE.to+'T00:00:00')) return false;
+      if(STATE.status.length && STATE.status.indexOf(r.st)<0) return false;
+      if(STATE.bad && !r.bad) return false;
+      if(STATE.player && r.player!==STATE.player) return false;
+      return true;
+    });
+  }
+  var COLS=[['id','fsq_col_card_no'],['player','fsq_col_player'],['line','fsq_col_line'],['cur','fsq_col_currency'],['camp','fsq_col_campaign_id'],['tpl','fsq_col_card_template'],['bet','fsq_col_bet',1],['spins','fsq_col_spins'],['value','fsq_col_card_value',1],['acc','fsq_col_acc_win',1],['cap','fsq_col_max_payout',1],['exp','fsq_col_expected',1],['st','fsq_col_status'],['issued','fsq_col_issued_at'],['start','fsq_col_start_at'],['expd','fsq_col_expire_at'],['settled','fsq_col_settled_amt',1],['settledAt','fsq_col_settled_at']];
+  var SORTABLE={issued:1,expd:1,acc:1,exp:1,settled:1};
+  function head(){
+    var h='<tr>'; COLS.forEach(function(c,i){ var cls=(i===0?'stick ':'')+(c[2]?'num ':'')+(SORTABLE[c[0]]?'sort '+(STATE.sort.k===c[0]?STATE.sort.d:''):''); h+='<th class="'+cls+'" data-k="'+c[0]+'">'+T(c[1])+(c[0]==='exp'?'<span class="tip">i<span class="bubble">'+T('fsq_tip_expected')+'</span></span>':'')+'</th>'; }); $('thead').innerHTML=h+'</tr>';
+    document.querySelectorAll('th.sort').forEach(function(th){ th.onclick=function(e){ if(e.target.closest('.tip')) return; var k=th.dataset.k; STATE.sort = STATE.sort.k===k ? {k:k,d:STATE.sort.d==='desc'?'asc':'desc'} : {k:k,d:'desc'}; render(); }; });
+  }
+  function sortVal(r,k){ if(k==='expd') return +r.exp_d; if(k==='issued') return +r.issued; if(k==='exp') return r.exp===null?-1:r.exp; if(k==='settled') return r.settled===null?-1:r.settled; return r[k]; }
+  function render(){
+    head();
+    var list=filtered().map(function(r){ r.exp_d=r.exp_date||r.exp; return r; });
+    // view() 會把到期時間欄位 exp 覆蓋成預期支出，這裡先保留到期時間
+    list.forEach(function(r){ var src=rows.find(function(x){return x.id===r.id;}); r.exp_d=src.exp; });
+    var k=STATE.sort.k, dir=STATE.sort.d==='desc'?-1:1;
+    list.sort(function(a,b){ var x=sortVal(a,k), y=sortVal(b,k); return x<y?-dir:x>y?dir:0; });
+    var total=list.length, pages=Math.max(1,Math.ceil(total/STATE.size)); if(STATE.page>pages) STATE.page=pages;
+    var from=(STATE.page-1)*STATE.size, part=list.slice(from,from+STATE.size);
+    $('count-text').textContent=T('fsq_total',{count:total.toLocaleString('en-US')});
+    $('btn-export').disabled = total===0;
+    if(!total){ $('tbody').innerHTML='<tr><td colspan="'+COLS.length+'"><div class="empty">'+T('fsq_empty')+'</div></td></tr>'; }
+    else $('tbody').innerHTML=part.map(function(r){
+      var tags=(r.bad?'<span class="tag bad">'+T('fsq_tag_baddebt')+'</span>':'')+(r.unused?'<span class="tag unused">'+T('fsq_tag_unused')+'</span>':'');
+      return '<tr><td class="stick"><span class="cno">'+r.id+'</span><button class="cp" data-c="'+r.id+'" title="'+T('fsq_btn_copy')+'">⧉</button></td><td>'+r.player+'</td><td>'+r.line+'</td><td>'+r.cur+'</td><td>'+r.camp+'</td><td>'+r.tpl+'</td>'+
+        '<td class="num">'+money(r.cur,r.bet)+'</td><td>'+r.used+'／'+r.spins+'</td><td class="num">'+money(r.cur,r.value)+'</td><td class="num">'+money(r.cur,r.acc)+'</td><td class="num">'+money(r.cur,r.cap)+'</td><td class="num"><b>'+money(r.cur,r.exp)+'</b></td>'+
+        '<td><span class="pill s'+r.st+'">'+T('fsq_st_'+r.st)+'</span>'+tags+'</td><td>'+F(r.issued)+'</td><td>'+F(r.start)+'</td><td>'+F(r.exp_d)+'</td><td class="num">'+money(r.cur,r.settled)+'</td><td>'+F(r.settledAt)+'</td></tr>';
+    }).join('');
+    document.querySelectorAll('.cp').forEach(function(b){ b.onclick=function(){ try{navigator.clipboard.writeText(b.dataset.c);}catch(e){} toast(T('copied')+'：'+b.dataset.c); }; });
+    $('pg-size-wrap').innerHTML='<select id="pg-size"><option value="50"'+(STATE.size===50?' selected':'')+'>'+T('fsq_per_page',{size:50})+'</option><option value="100"'+(STATE.size===100?' selected':'')+'>'+T('fsq_per_page',{size:100})+'</option></select>';
+    $('pg-size').onchange=function(){ STATE.size=+this.value; STATE.page=1; render(); };
+    $('pg-range').textContent = total? (from+1)+'–'+Math.min(from+STATE.size,total)+' / '+total : '0';
+    $('pg-prev').disabled=STATE.page<=1; $('pg-next').disabled=STATE.page>=pages;
+    $('datatime').textContent=T('fsq_data_time',{datetime:F(STATE.dataTime)});
+    window.__list=list;
+  }
+  function search(){ STATE.from=$('d-from').value; STATE.to=$('d-to').value; STATE.player=$('i-player').value.trim(); STATE.card=$('i-card').value.trim(); if(!validate()) return; STATE.page=1; STATE.dataTime=NOW; render(); }
+  $('btn-search').onclick=search;
+  $('btn-clear').onclick=function(){ STATE.lines=[];STATE.camps=[];STATE.status=[1,2,3,4,7];STATE.from='2026-12-01';STATE.to='2026-12-16';STATE.player='';STATE.card='';STATE.quick='unsettled';STATE.bad=false; buildFilters(); syncQuick(); $('errmsg').textContent=''; render(); };
+  document.querySelectorAll('.qp').forEach(function(b){ b.onclick=function(e){ if(e.target.closest('.tip')) return; var q=b.dataset.q;
+    if(q==='bad'){ STATE.bad=true; STATE.quick=null; STATE.status=[4,7]; var f=new Date(NOW); f.setMonth(f.getMonth()-3); STATE.from=f.getFullYear()+'-'+pad(f.getMonth()+1)+'-'+pad(f.getDate()); STATE.to='2026-12-16'; $('d-from').value=STATE.from; $('d-to').value=STATE.to; }
+    else { STATE.bad=false; STATE.quick=q; STATE.status= q==='all'?[1,2,3,4,5,6,7]: q==='unsettled'?[1,2,3,4,7]:[5,6]; }
+    syncQuick(); search(); }; });
+  $('pg-prev').onclick=function(){ STATE.page--; render(); }; $('pg-next').onclick=function(){ STATE.page++; render(); };
+  function csvq(v){ v=String(v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+  $('btn-export').onclick=function(){
+    var list=window.__list||[]; if(!list.length) return;
+    var hdr=COLS.map(function(c){return T(c[1]);}).concat([T('fsq_col_is_baddebt')]);
+    var num=function(x){return x===null||x===undefined?'':trunc(x).toFixed(3);};
+    var lines=[hdr.map(csvq).join(',')].concat(list.map(function(r){ return [r.id,r.player,r.line,r.cur,r.camp,r.tpl,num(r.bet),r.used+'/'+r.spins,num(r.value),num(r.acc),num(r.cap),num(r.exp),T('fsq_st_'+r.st)+(r.unused?' ('+T('fsq_tag_unused')+')':''),F(r.issued),F(r.start),F(r.exp_d),num(r.settled),r.settledAt?F(r.settledAt):'',r.bad?T('fsq_val_yes'):T('fsq_val_no')].map(csvq).join(','); }));
+    var dt=STATE.dataTime, stamp=dt.getFullYear()+pad(dt.getMonth()+1)+pad(dt.getDate())+'_'+pad(dt.getHours())+pad(dt.getMinutes());
+    var blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=T('fsq_csv_filename').replace('{datetime}',stamp); document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+    toast(T('exported')+'：'+a.download);
+  };
+  function showTip(el){ var b=$('tipbox'); b.textContent=el.querySelector('.bubble').textContent; b.classList.add('on'); var r=el.getBoundingClientRect(); var x=Math.min(Math.max(8,r.left+r.width/2-150), window.innerWidth-308); b.style.left=x+'px'; b.style.top=(r.bottom+8)+'px'; }
+  function hideTip(){ $('tipbox').classList.remove('on'); }
+  document.addEventListener('mouseover',function(e){ var el=e.target.closest&&e.target.closest('.tip'); if(el) showTip(el); });
+  document.addEventListener('mouseout',function(e){ var el=e.target.closest&&e.target.closest('.tip'); if(el) hideTip(); });
+  window.__showTip=function(sel){ showTip(document.querySelector(sel)); };
+  function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on');},1800); }
+  function applyLang(){
+    document.documentElement.lang=LANG==='zh'?'zh-Hant':'en';
+    document.querySelectorAll('[data-i]').forEach(function(el){ el.textContent=T(el.dataset.i); });
+    $('lang-zh').classList.toggle('on',LANG==='zh'); $('lang-en').classList.toggle('on',LANG==='en');
+    $('acct-text').textContent=T(account==='client'?'acct_client':'acct_ops');
+    buildFilters(); syncQuick(); render();
+  }
+  $('lang-zh').onclick=function(){LANG='zh';applyLang();}; $('lang-en').onclick=function(){LANG='en';applyLang();};
+  $('demo-ops').onclick=function(){ account='ops'; $('demo-ops').classList.add('on'); $('demo-client').classList.remove('on'); STATE.lines=[]; applyLang(); };
+  $('demo-client').onclick=function(){ account='client'; $('demo-client').classList.add('on'); $('demo-ops').classList.remove('on'); STATE.lines=[]; applyLang(); };
+  $('demo-reset').onclick=function(){ rows=seed(); account='ops'; $('demo-ops').classList.add('on'); $('demo-client').classList.remove('on'); $('btn-clear').click(); applyLang(); };
+  $('now-text').textContent=F(NOW);
+  rows=seed();
+  // 讓 URL 參數可以直接開到特定畫面（截圖用）
+  var qs=new URLSearchParams(location.search);
+  if(qs.get('lang')==='en') LANG='en';
+  if(qs.get('acct')==='client') { account='client'; $('demo-client').classList.add('on'); $('demo-ops').classList.remove('on'); }
+  applyLang();
+  if(qs.get('from')){ STATE.from=qs.get('from'); $('d-from').value=STATE.from; }
+  if(qs.get('q')) document.querySelector('.qp[data-q="'+qs.get('q')+'"]').click();
+  if(qs.get('daterr')){ $('d-from').value='2026-08-01'; search(); }
+  if(qs.get('scroll')) $('tbl-scroll').scrollLeft=99999;
+  if(qs.get('tip')) showTip(document.querySelector(qs.get('tip')==='bad'?'#tip-bad':'th .tip'));
+  window.__ready=true;
+})();
+</script>
+</body>
+</html>
